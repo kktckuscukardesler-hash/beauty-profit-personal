@@ -1521,7 +1521,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
             <p class="bp-signup-help">Тариф: {{ signupPlanInfo().name }} — {{ signupPlanInfo().price }} {{ signupPlanInfo().period }}</p>
             <p class="bp-signup-help">Вы выбрали следующие виды деятельности:</p>
             <div class="bp-signup-list"><div v-for="category in orderedSignupCategories" :key="category" class="bp-signup-category selected"><span>{{ category }}<small class="bp-service-summary">{{ servicesFor(category).filter(s => s.selected).map(s => s.name + (s.details ? ' · ' + [durationText(s.details.minutes), (s.details.from ? 'от ' : '') + s.details.price + ' ' + s.details.currency].filter(Boolean).join(' · ') : '')).join(', ') }}</small></span><span class="bp-signup-symbol">✓</span></div></div>
-            <p class="bp-signup-note">Аккаунт сохранён на этом устройстве: в следующий раз войдите по почте и паролю через «У меня есть аккаунт». Оплата и сервер пока не подключены.</p>
+            <p class="bp-signup-note">Аккаунт сохранён на этом устройстве: в следующий раз войдите по почте и паролю через «У меня есть аккаунт». Онлайн-запись можно подключить в кабинете.</p>
             <div class="bp-signup-bottom"><button type="button" class="bp-signup-primary" @click="signupFinish">Перейти в кабинет</button><button type="button" class="bp-client-skip" @click="signupBack">Изменить выбор</button></div>
           </div>
         </div>
@@ -1625,7 +1625,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
     </div>
   </template>
 
-  <div v-if="view !== 'welcome' && view !== 'welcomeAuth' && view !== 'signupSteps'" style="background:var(--bp-bg-f3e6ec,#F3E6EC);color:var(--bp-text-6b1f40,#6B1F40);text-align:center;padding:8px 12px;font-size:12px;font-weight:600">Личная демоверсия · данные только на этом устройстве · без связи с общим сайтом</div>
+  <div v-if="view !== 'welcome' && view !== 'welcomeAuth' && view !== 'signupSteps'" style="background:var(--bp-bg-f3e6ec,#F3E6EC);color:var(--bp-text-6b1f40,#6B1F40);text-align:center;padding:8px 12px;font-size:12px;font-weight:600">Кабинет на этом устройстве · онлайн-записи сохраняются в облаке · без связи с общим сайтом</div>
   <template v-if="view === 'app'">
     <bpc-app :key="'a' + appKey" :chosen="chosen" :plan="planId" :saved="saved" :fresh="!!(cab && cab.fresh)" :on-back="toSite" :on-logout="logout" :on-state="onAppState" :email="user ? user.email : ''" :plan-note="planNote"></bpc-app>
     <div v-if="serviceEdit && cabCardCb" class="bp-cab-card-overlay"><section class="bp-intro bp-signup"><div class="bp-signup-inner"><header class="bp-signup-top"><button class="bp-signup-back" type="button" @click="closeCabinetCard" aria-label="Назад">←</button></header><div class="bp-signup-content"><form v-if="serviceEdit" class="bp-signup-form bp-card-editor" @submit.prevent="finishCard(true)">
@@ -2333,9 +2333,11 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </section>
 <section class="bp-salon-card bp-online-link">
 <h2>Ваша ссылка для клиентов</h2>
-<div class="bp-online-url"><input readonly :value="v.online.url" aria-label="Ссылка на онлайн-запись" @focus="$event.target.select()"><button type="button" @click="v.online.copy">{{ v.online.copied ? 'Скопировано ✓' : 'Скопировать' }}</button></div>
-<div class="bp-online-actions"><button type="button" class="pri" @click="v.online.open">Открыть страницу записи</button><button type="button" @click="v.online.share">Поделиться</button></div>
-<p class="bp-salon-hint">Это демоверсия: страница записи работает на этом устройстве. Когда сайт подключат к серверу, по этой ссылке смогут записываться клиенты с любого телефона.</p>
+<div class="bp-online-actions"><button type="button" class="pri" @click="v.online.publish">{{ v.online.url ? 'Обновить страницу записи' : 'Создать ссылку для Instagram' }}</button></div>
+<p v-if="v.online.message" role="status">{{ v.online.message }}</p>
+<div v-if="v.online.url" class="bp-online-url"><input readonly :value="v.online.url" aria-label="Ссылка на онлайн-запись" @focus="$event.target.select()"><button type="button" @click="v.online.copy">{{ v.online.copied ? 'Скопировано ✓' : 'Скопировать' }}</button></div>
+<div v-if="v.online.url" class="bp-online-actions"><button type="button" class="pri" @click="v.online.open">Открыть страницу записи</button><button type="button" @click="v.online.share">Поделиться</button></div>
+<p class="bp-salon-hint">Добавьте свободные окна, затем скопируйте ссылку в профиль Instagram. Клиентки смогут записаться без регистрации.</p>
 </section>
 </div>
 </template>
@@ -3059,7 +3061,53 @@ return { accent: accent, niches: niches, n: n, plans: plans,
 }
 }
 
+async function bookingRpc(method, body) {
+  const response = await fetch('https://jqrnywotgznqempnfawf.supabase.co/rest/v1/rpc/' + method, {
+    method: 'POST', headers: {'Content-Type':'application/json', apikey:'sb_publishable_0mYO0RrYS1i-xjzcamsaWA_uCE6Urtj'},
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) throw new Error('Запрос не выполнен');
+  const result = await response.text();
+  return result ? JSON.parse(result) : null;
+}
 class AppLogic extends DCLogic {
+async publishBooking(catalog) {
+  const st=this.state;
+  if (!st.bookingPage || !st.bookingToken) this.setState({bookingPage:crypto.randomUUID(),bookingToken:crypto.randomUUID(),bookingLive:false});
+  const snapshot=JSON.stringify(catalog);
+  if(this.publishing) return;
+  this.publishing=true;
+  try {
+    await bookingRpc('bp_publish',{page_id:st.bookingPage,owner_token:st.bookingToken,catalog});
+    this.published=snapshot;
+    this.setState({bookingLive:true,bookingMessage:'Страница онлайн-записи опубликована'});
+  } catch { this.setState({bookingMessage:'Не удалось обновить страницу. Проверьте интернет и попробуйте ещё раз.'}); }
+  finally { this.publishing=false; }
+}
+async syncBooking() {
+  const st=this.state;
+  if (!st.bookingLive || this.syncing || this.detached) return;
+  this.syncing=true;
+  try {
+    const pub=this.renderVals().online.catalog;
+    if (JSON.stringify(pub)!==this.published) await this.publishBooking(pub);
+    const rows=await bookingRpc('bp_inbox',{page_id:st.bookingPage,owner_token:st.bookingToken});
+    if(this.detached) return;
+    const seen=new Set(st.bookingSeen||[]), clients=st.clients.slice(), appts=st.appts.slice();
+    let seq=st.seq, count=0;
+    for(const row of rows) {
+      if(seen.has(row.id)) continue;
+      const digits=String(row.phone).replace(/\D/g,'');
+      let c=clients.find(x=>String(x.phone||'').replace(/\D/g,'')===digits);
+      if(!c){c={id:'c'+seq++,name:row.name,phone:row.phone,note:''};clients.push(c);}
+      appts.push({id:'a'+seq++,clientId:c.id,svc:row.svc,date:row.date,time:row.time,price:row.price,done:false,master:row.master||undefined,online:true,note:row.comment||''});
+      seen.add(row.id);count++;
+    }
+    if(count)this.setState({clients,appts,seq,bookingSeen:Array.from(seen),onlineNew:(st.onlineNew||0)+count});
+  } catch {this.setState({bookingMessage:'Не удалось проверить новые записи. Повторим автоматически.'});}
+  finally {this.syncing=false;}
+}
+
 lib() {
 if (this._lib) { return this._lib; }
 var BPC_N = window.BPC_PRESETS = [
@@ -3794,7 +3842,7 @@ if (scSel) { var sx = scStats(scSel.id); scDetail = { name: scSel.name, initial:
   windows: Object.keys((st.slotsBy || {})[scSel.id] || {}).filter(function (k) { return k >= st.today; }).length,
   close: function () { up({ scOpen: '' }); } }; }
 var scTotal = scList.reduce(function (t, x) { return t + x.revN; }, 0);
-var salonMode = st.tab === 'appts' ? scheduleSalon : salonAllowed && (workType ? workType === 'salon' : st.bookMode === 'salon');
+var salonMode = scheduleSalon;
 var sphereStaffArr = staff.filter(function (m) { return m.sph && m.sph[active.id]; });
 var aformMaster = sphereStaffArr.some(function (m) { return m.id === st.aform.master; }) ? st.aform.master : (sphereStaffArr.length === 1 ? sphereStaffArr[0].id : '');
 dayAppts.forEach(function (d, i) { var src = scheduleAppointments.filter(function (a) { return a.date === st.day; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[i]; d.master = src && src.master && staffById[src.master] ? staffById[src.master].name : ''; });
@@ -4028,26 +4076,22 @@ return {
       note: st.slotNote || '', dayKey: day
     };
   })(),
-  online: (function () { var url = location.href.split('#')[0].replace(/[^/]*$/, '') + 'book.html';
-    try {
+  online: (function () {
       var pubBusy = st.appts.map(function (x) { return { date: x.date, time: x.time, dur: bpDur(x.svc), master: x.master || '' }; });
       var pub = { v: 1, name: profile.name, initial: profile.initial, phone: profile.phone, mode: salonMode ? 'salon' : 'solo', cur: cur,
         activities: niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id; var own = bpcNum(st.prices[k]); var c = self.calc(k); return { key: k, name: sv.name, minutes: bpDur(k), price: own > 0 ? own : 0 }; }) }; }).filter(function (a) { return a.services.length; }),
         staff: (st.staff || []).map(function (m) { return { id: m.id, name: m.name, sph: Object.keys(m.sph || {}).filter(function (k) { return m.sph[k]; }) }; }),
         slots: st.slots || {}, slotsBy: st.slotsBy || {}, busy: pubBusy, today: st.today };
-      var pj = JSON.stringify(pub); if (window.BP_PUB_LAST !== pj) { window.BP_PUB_LAST = pj; localStorage.setItem('bp-public-v1', pj); }
-      var q = JSON.parse(localStorage.getItem('bp-public-requests') || '[]');
-      if (q.length && !window.BP_IMPORTING) { window.BP_IMPORTING = true; setTimeout(function () { try {
-        var cls = st.clients.slice(), aps = st.appts.slice(), seq = st.seq;
-        q.forEach(function (rq) { var pd = String(rq.phone || '').replace(/\D/g, ''); var c = cls.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (!c) { c = { id: 'c' + seq, name: rq.name, phone: rq.phone || '', note: 'Записалась онлайн' }; seq += 1; cls.push(c); } var own = bpcNum(st.prices[rq.svc]); aps.push({ id: 'a' + seq, clientId: c.id, svc: rq.svc, date: rq.date, time: rq.time, price: own > 0 ? own : self.calc(rq.svc).rec, done: false, master: rq.master || undefined, online: true, note: rq.comment || undefined }); seq += 1; });
-        localStorage.setItem('bp-public-requests', '[]'); up({ clients: cls, appts: aps, seq: seq, onlineNew: (st.onlineNew || 0) + q.length });
-      } finally { window.BP_IMPORTING = false; } }, 0); }
-    } catch (e) {}
-    var prep = function () { try { var catalog = niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id, c = self.calc(k), own = bpcNum(st.prices[k]); return { id: k, name: sv.name, minutes: Math.round(c.time * 60), price: own > 0 ? own : c.rec, rec: c.rec, currency: cur }; }) }; }); sessionStorage.setItem('bp-booking-catalog', JSON.stringify(catalog)); } catch (e) {} };
-    return { url: url, copied: !!st.onlineCopied,
-      copy: function () { try { navigator.clipboard.writeText(url).then(function () { up({ onlineCopied: true }); setTimeout(function () { up({ onlineCopied: false }); }, 2000); }); } catch (e) {} },
-      share: function () { if (navigator.share) { navigator.share({ title: 'Запись онлайн', url: url }).catch(function () {}); } else { try { navigator.clipboard.writeText(url); up({ onlineCopied: true }); } catch (e) {} } },
-      open: function () { prep(); window.open(url, '_blank'); } }; })(),
+
+    pub.zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const link = st.bookingLive && st.bookingPage ? new URL('./book.html?p='+st.bookingPage,location.href).href : '';
+    return { catalog: pub, url: link, message: st.bookingMessage || '', copied: !!st.onlineCopied,
+      publish: () => self.publishBooking(pub),
+      copy: async () => { try { await navigator.clipboard.writeText(link); up({onlineCopied:true}); setTimeout(()=>up({onlineCopied:false}),2000); } catch { up({bookingMessage:'Выделите и скопируйте ссылку вручную.'}); } },
+      open: () => window.open(link,'_blank','noopener'),
+      share: async () => { try { if(navigator.share) await navigator.share({title:'Онлайн-запись',url:link}); else await navigator.clipboard.writeText(link); } catch {} }
+    };
+  })(),
   tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
   units: ['шт', 'мл', 'л', 'г', 'кг', 'пара', 'м', 'см', 'линия'].map(function (v) { return { v: v }; }),
   currencies: serviceCurrencies.map(([code, name]) => ({v: window.BP_CUR_SYM(code), label: name + ' (' + code + ')'})), set: st.set, hourCost: money(r.hour),
@@ -4174,13 +4218,22 @@ function dc(Logic, tpl, props) {
       c.props = p;
       c.state = Vue.reactive(c.state);
       var v = Vue.computed(function () { return c.renderVals(); });
+      if (c instanceof AppLogic) {
+        let timer;
+        const refresh=()=>c.syncBooking();
+        Vue.watch(()=>JSON.stringify(v.value.online.catalog),()=>{clearTimeout(timer);timer=setTimeout(refresh,550);});
+        const poll=setInterval(refresh,15000);
+        window.addEventListener('focus',refresh);
+        Vue.onMounted(refresh);
+        Vue.onUnmounted(()=>{c.detached=true;clearInterval(poll);clearTimeout(timer);window.removeEventListener('focus',refresh);});
+      }
       if (p.onState) { p.onState(c.state); }
       return { v: v };
     }
   };
 }
 
-var SAVE_KEYS = ['set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'scheduleMode', 'salonSvcOpen', 'slotMaster', 'onlineNew', 'fin', 'workType'];
+var SAVE_KEYS = ['bookingPage','bookingToken','bookingLive','bookingSeen','set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'scheduleMode', 'salonSvcOpen', 'slotMaster', 'onlineNew', 'fin', 'workType'];
 var DAY = 86400000;
 
 function pick(state) {
