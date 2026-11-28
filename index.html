@@ -968,6 +968,10 @@ html[data-theme="dark"] #app .bp-set-head svg{stroke:#ffc4df}
 </style><style>
 html[data-theme="dark"] #app :is(.bp-panel,.bp-kpi,.bp-discount-presets button,.bp-profile-dialog button,.bp-photo-button i){background-color:#402d39;color:#fff1f8}
 html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-color:#fac4dd}
+</style><style>
+.bp-online-entry{padding:20px;border-radius:20px;color:#fff4fa;background:linear-gradient(125deg,#713950,#352532)}
+.bp-online-entry h2{margin:0;color:#fff4fa!important}.bp-online-entry p{color:#f3dfeb;margin:8px 0 16px}.bp-online-entry div{display:flex;gap:8px;flex-wrap:wrap}
+.bp-online-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:#fff0f6;color:#632442!important;border-radius:12px;text-decoration:none;font-weight:700}.bp-online-entry a+a{background:#593045;color:#fff4fa!important;border:1px solid #c697ad}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1943,6 +1947,11 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 
 <template v-if="v.tabAppts">
 <div style="display: flex; flex-direction: column; gap: 20px">
+<section class="bp-online-entry" aria-label="Онлайн-запись">
+<h2>Онлайн-запись</h2>
+<p>Попробуйте запись для одного мастера или салона. В деморежиме заявки сохраняются на этом устройстве.</p>
+<div><a href="./booking.html#master">Окна и заявки</a><a href="./booking.html">Форма клиента</a></div>
+</section>
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px">
 <template v-for="(d, $index) in v.week">
