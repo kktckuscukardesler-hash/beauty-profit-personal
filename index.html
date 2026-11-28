@@ -1116,6 +1116,40 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-am-ht{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bp-am-close{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #E9D3A6;background:var(--bp-bg-ffffff,#fff);color:#8E2F56;font-size:19px;line-height:1;cursor:pointer}
 .bp-am-done{min-height:42px;border-radius:999px;border:1px solid #3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);font-weight:800;cursor:pointer;font-family:inherit}
+
+.bp-slots{gap:12px}
+.bp-slots-top{display:flex;align-items:center;justify-content:center;gap:14px}
+.bp-slots-top b{font-size:17px;min-width:100px;text-align:center}
+.bp-slots-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-ffffff,#fff);color:#8E2F56;font-size:20px;line-height:1;cursor:pointer}
+.bp-slots-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.bp-slots-week button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border:none;background:none;cursor:pointer;color:inherit;font-family:inherit}
+.bp-slots-week small{font-size:11.5px;color:var(--bp-text-776a71,#776A71)}.bp-slots-week button.off small{color:#C0392B}
+.bp-slots-week span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--bp-line-d8cdd3,#D8CDD3);font-weight:800;font-size:15px;transition:all .25s}
+.bp-slots-week button.has span{border:2px dotted #C9A46A}
+.bp-slots-week button.on span{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);color:#fff;border:2px solid #E9D3A6;box-shadow:0 6px 14px -6px #5E1A38aa}
+.bp-slots-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bp-bg-f7f1f4,#F9F3F6);font-weight:700;font-size:14.5px}
+.bp-slots-row select{border:none;background:transparent;color:#8E2F56;font-weight:800;font-size:14.5px;text-align:right;cursor:pointer}
+.bp-slots-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bp-slots-h b{font-size:16px}.bp-slots-h small{font-size:12.5px;color:var(--bp-text-776a71,#776A71);font-weight:700}
+.bp-slots-g{display:flex;flex-direction:column;gap:6px}
+.bp-slots-gt{font-size:13px;font-weight:700;color:var(--bp-text-776a71,#776A71);padding-bottom:4px;border-bottom:1px solid var(--bp-line-eae3e7,#EAE3E7)}
+.bp-slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.bp-slots-grid button{min-height:38px;border-radius:10px;border:1px solid #E6D3DB;background:#F6EDF1;color:#6B1F40;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;transition:background .2s,color .2s,transform .1s}
+.bp-slots-grid button:active{transform:scale(.95)}
+.bp-slots-grid button.on{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);color:#FFF7F0;border-color:#4E1530;box-shadow:inset 0 0 0 1px #E9D3A666}
+.bp-slots-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.bp-slots-chips span{flex:none;padding:8px 12px;border-radius:12px;border:1.5px solid #C9A46A;font-weight:800;font-size:14px;background:var(--bp-bg-fffdf8,#FFFCF6)}
+.bp-slots-link{border:none;background:none;color:#8E2F56;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px}
+.bp-slots-btn{min-height:48px;border-radius:999px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-f7f1f4,#F3EBEF);color:var(--bp-text-30272d,#30272D);font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.bp-slots-btn.pri{border-color:#3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F)}
+.bp-slots-btn.gold{border-color:#C9A46A;color:#4A2E0E;background:linear-gradient(135deg,#FFF8EA,#E7C687)}
+.bp-slots-btn:disabled{opacity:.5}
+.bp-slots-tpl{display:flex;flex-wrap:wrap;gap:6px}.bp-slots-tpl button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid #C9A46A;background:var(--bp-bg-fffdf8,#FFFCF6);color:#4A2E0E;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.bp-slots-apply{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;border:1px solid #E9D3A6;background:var(--bp-bg-fffdf8,#FFFCF6)}
+.bp-slots-applyq{display:flex;flex-wrap:wrap;gap:6px}.bp-slots-applyq button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid #E2BFD0;background:#fff;color:#8E2F56;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.bp-slots-applyd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.bp-slots-applyd button{display:flex;flex-direction:column;align-items:center;padding:5px 0;border-radius:10px;border:1px solid var(--bp-line-eae3e7,#EAE3E7);background:#fff;font-weight:800;font-size:14px;cursor:pointer;color:inherit;font-family:inherit}
+.bp-slots-applyd button small{font-size:10.5px;font-weight:600;color:var(--bp-text-776a71,#776A71)}
+.bp-slots-applyd button.on{background:#8E2F56;border-color:#8E2F56;color:#fff}.bp-slots-applyd button.on small{color:#F3DDB2}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2093,6 +2127,31 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-online-tab">
 <section class="bp-online-hero"><small>Beauty Profit</small><h2>Онлайн-запись</h2><p>Клиенты сами выбирают услугу, дату и свободное время — заявка приходит к вам.</p>
 <div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>одна запись</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>выбор мастера</small></button></div>
+</section>
+<section class="bp-salon-card bp-slots" aria-label="Время для записи">
+<div class="bp-slots-top"><button type="button" class="bp-slots-nav" aria-label="Предыдущая неделя" @click="v.sl.prev">‹</button><b>{{ v.sl.month }}</b><button type="button" class="bp-slots-nav" aria-label="Следующая неделя" @click="v.sl.next">›</button></div>
+<div class="bp-slots-week"><button v-for="d in v.sl.days" :key="d.key" type="button" :class="{on: d.on, has: d.has, off: d.wknd}" :aria-pressed="d.on" @click="d.pick"><small>{{ d.dow }}</small><span>{{ d.num }}</span></button></div>
+<div class="bp-slots-row"><span>График работы</span><select :value="v.sl.plan" @change="v.sl.setPlan" aria-label="График работы"><option value="">Не выбран</option><option value="wd">Пн–Пт</option><option value="22">2 через 2</option><option value="all">Каждый день</option><option value="6">Пн–Сб</option></select></div>
+<template v-if="v.sl.editing">
+<div class="bp-slots-h"><b>Выберите окна для записи</b><small>{{ v.sl.count }} выбрано</small></div>
+<div v-for="g in v.sl.groups" :key="g.title" class="bp-slots-g"><span class="bp-slots-gt">{{ g.title }}</span><div class="bp-slots-grid"><button v-for="t in g.times" :key="t.t" type="button" :class="{on: t.on}" :aria-pressed="t.on" @click="t.toggle">{{ t.t }}</button></div></div>
+<div v-if="v.sl.tplOpen" class="bp-slots-tpl"><button v-for="tp in v.sl.templates" :key="tp.label" type="button" @click="tp.apply">{{ tp.label }}</button></div>
+<button type="button" class="bp-slots-btn gold" @click="v.sl.tplToggle">Шаблоны расписания</button>
+</template>
+<template v-else>
+<div class="bp-slots-h"><b>Окна для записи</b><button type="button" class="bp-slots-link" @click="v.sl.edit">Изменить</button></div>
+<div v-if="v.sl.chosen.length" class="bp-slots-chips"><span v-for="t in v.sl.chosen" :key="t">{{ t }}</span></div>
+<p v-else class="bp-salon-hint">На этот день окон нет — нажмите «Изменить».</p>
+</template>
+<button type="button" class="bp-slots-btn pri" @click="v.sl.save">{{ v.sl.editing ? 'Сохранить и закрыть' : 'Готово' }}</button>
+<button type="button" class="bp-slots-btn" @click="v.sl.applyOpen">Применить к другим датам</button>
+<div v-if="v.sl.applying" class="bp-slots-apply">
+<b>Скопировать окна {{ v.sl.dayLabel }} на:</b>
+<div class="bp-slots-applyq"><button type="button" @click="v.sl.applyPlan">По графику на 4 недели</button><button type="button" @click="v.sl.applyWeek">Вся эта неделя</button></div>
+<div class="bp-slots-applyd"><button v-for="d in v.sl.applyDays" :key="d.key" type="button" :class="{on: d.on}" :aria-pressed="d.on" @click="d.toggle"><small>{{ d.dow }}</small>{{ d.num }}</button></div>
+<button type="button" class="bp-slots-btn pri" :disabled="!v.sl.applyCount" @click="v.sl.applyGo">Применить к {{ v.sl.applyCount }} датам</button>
+</div>
+<p v-if="v.sl.note" class="bp-cli-note" role="status">{{ v.sl.note }}</p>
 </section>
 <section class="bp-salon-card bp-online-link">
 <h2>Ваша ссылка для клиентов</h2>
@@ -3635,6 +3694,42 @@ return {
     };
   })(),
   tabOnline: st.tab === 'online',
+  sl: (function () {
+    var L2 = self.lib(); var kf = L2.bpcKey, addD = L2.bpcAdd, parse = L2.bpcParse;
+    var slots = st.slots || {}; var day = st.slotDay || st.today;
+    var base = parse(st.slotWeek || day); var wd = (base.getDay() + 6) % 7; var mon = addD(base, -wd);
+    var DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']; var MON = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    var chosen = (slots[day] || []).slice().sort();
+    var editing = st.slotEdit === day || (!chosen.length && st.slotEdit !== 'closed:' + day);
+    var setSlots = function (k, arr) { var o = {}; Object.keys(slots).forEach(function (x) { o[x] = slots[x]; }); if (arr.length) { o[k] = arr.slice().sort(); } else { delete o[k]; } return o; };
+    var isWork = function (d, plan) { var w = (d.getDay() + 6) % 7; if (plan === 'wd') { return w < 5; } if (plan === '6') { return w < 6; } if (plan === 'all') { return true; } if (plan === '22') { var diff = Math.round((d - parse(day)) / 864e5); return ((diff % 4) + 4) % 4 < 2; } return w < 5; };
+    var times = []; for (var m = 0; m < 1440; m += 15) { times.push((m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60)); }
+    var sel = {}; chosen.forEach(function (t) { sel[t] = 1; });
+    var mk = function (from, to) { return times.filter(function (t) { return t >= from && t < to; }).map(function (t) { return { t: t, on: !!sel[t], toggle: function () { var arr = sel[t] ? chosen.filter(function (x) { return x !== t; }) : chosen.concat([t]); up({ slots: setSlots(day, arr), slotEdit: day }); } }; }); };
+    var range = function (a, b, step) { var out = []; times.forEach(function (t) { var mm = +t.slice(0, 2) * 60 + +t.slice(3); if (t >= a && t < b && (mm - (+a.slice(0, 2) * 60 + +a.slice(3))) % step === 0) { out.push(t); } }); return out; };
+    var tpls = [['09:00–18:00 · каждые 30 мин', '09:00', '18:00', 30], ['10:00–20:00 · каждый час', '10:00', '20:00', 60], ['08:00–12:00 · утро', '08:00', '12:00', 30], ['12:00–18:00 · день', '12:00', '18:00', 30], ['16:00–21:00 · вечер', '16:00', '21:00', 30]];
+    var ap = st.slotApply || {};
+    var applyDays = []; for (var i = 1; i <= 28; i++) { (function (d) { var k = kf(d); applyDays.push({ key: k, num: d.getDate(), dow: DOW[(d.getDay() + 6) % 7], on: !!ap[k], toggle: function () { var o = {}; Object.keys(ap).forEach(function (x) { o[x] = ap[x]; }); if (o[k]) { delete o[k]; } else { o[k] = 1; } up({ slotApply: o }); } }); })(addD(parse(day), i)); }
+    return {
+      month: MON[parse(day).getMonth()],
+      days: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = addD(mon, i); var k = kf(d); return { key: k, num: d.getDate(), dow: DOW[i], on: k === day, has: !!(slots[k] && slots[k].length), wknd: i > 4, pick: function () { up({ slotDay: k, slotWeek: k, slotApplyOpen: false, slotApply: {}, slotNote: '' }); } }; }),
+      prev: function () { up({ slotWeek: kf(addD(mon, -7)) }); }, next: function () { up({ slotWeek: kf(addD(mon, 7)) }); },
+      plan: st.workPlan || '', setPlan: function (e) { up({ workPlan: e.target.value }); },
+      editing: editing, count: chosen.length, chosen: chosen,
+      groups: [{ title: 'Ночь', times: mk('00:00', '08:00') }, { title: 'Утро', times: mk('08:00', '12:00') }, { title: 'День', times: mk('12:00', '18:00') }, { title: 'Вечер', times: mk('18:00', '24:00') }],
+      tplOpen: !!st.slotTpl, tplToggle: function () { up({ slotTpl: !st.slotTpl }); },
+      templates: tpls.map(function (tp) { return { label: tp[0], apply: function () { up({ slots: setSlots(day, range(tp[1], tp[2], tp[3])), slotTpl: false, slotEdit: day }); } }; }).concat([{ label: 'Очистить день', apply: function () { up({ slots: setSlots(day, []), slotTpl: false, slotEdit: day }); } }]),
+      edit: function () { up({ slotEdit: day }); },
+      save: function () { up({ slotEdit: 'closed:' + day, slotTpl: false, slotNote: chosen.length ? 'Сохранено: ' + chosen.length + ' окон' : '' }); },
+      dayLabel: parse(day).getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][parse(day).getMonth()],
+      applying: !!st.slotApplyOpen, applyOpen: function () { up({ slotApplyOpen: !st.slotApplyOpen, slotApply: {} }); },
+      applyDays: applyDays, applyCount: Object.keys(ap).length,
+      applyPlan: function () { var o = {}; applyDays.forEach(function (d) { if (isWork(parse(d.key), st.workPlan || 'wd')) { o[d.key] = 1; } }); up({ slotApply: o }); },
+      applyWeek: function () { var o = {}; applyDays.forEach(function (d) { if (parse(d.key) < addD(mon, 7)) { o[d.key] = 1; } }); up({ slotApply: o }); },
+      applyGo: function () { var o = {}; Object.keys(slots).forEach(function (x) { o[x] = slots[x]; }); var n = 0; Object.keys(ap).forEach(function (k) { if (chosen.length) { o[k] = chosen.slice(); } else { delete o[k]; } n++; }); up({ slots: o, slotApply: {}, slotApplyOpen: false, slotEdit: 'closed:' + day, slotNote: 'Окна скопированы на ' + n + ' дат' }); },
+      note: st.slotNote || '', dayKey: day
+    };
+  })(),
   online: (function () { var url = location.href.split('#')[0].replace(/[^/]*$/, '') + 'booking.html?mode=' + (st.bookMode === 'salon' ? 'salon' : 'solo') + '&view=settings';
     var prep = function () { try { var catalog = niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id, c = self.calc(k), own = bpcNum(st.prices[k]); return { id: k, name: sv.name, minutes: Math.round(c.time * 60), price: own > 0 ? own : c.rec, rec: c.rec, currency: cur }; }) }; }); sessionStorage.setItem('bp-booking-catalog', JSON.stringify(catalog)); } catch (e) {} };
     return { url: url, copied: !!st.onlineCopied,
