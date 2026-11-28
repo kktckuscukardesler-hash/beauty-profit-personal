@@ -1182,6 +1182,10 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-slots-grid button.busy small{font-size:9.5px;text-decoration:none;font-weight:700}
 .bp-slots-chips span.busy{text-decoration:line-through;color:#A8939C;border-color:#E2D6DC;background:#F3EEF0}
 .bp-slots-btn.undo{background:var(--bp-bg-ffffff,#fff);border:1.5px solid #E7B4B0;color:#9B2C20}
+
+.bp-online-new{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px!important;padding:10px 12px;border-radius:12px;background:#ffffff1f;color:#fff!important;font-weight:700}
+.bp-online-new button{min-height:34px;padding:4px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-weight:800;cursor:pointer}
+.bp-online-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#E9D3A6;color:#4A2E0E;font-size:11px;font-weight:800;vertical-align:1px}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2157,7 +2161,8 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 
 <template v-if="v.tabOnline">
 <div class="bp-online-tab">
-<section class="bp-online-hero"><small>Beauty Profit</small><h2>Онлайн-запись</h2><p>Клиенты сами выбирают услугу, дату и свободное время — заявка приходит к вам.</p>
+<section class="bp-online-hero"><small>Beauty Profit</small><h2>Онлайн-запись</h2><p>Клиенты сами выбирают услугу, дату и свободное время — запись сразу появляется у вас в «Запись клиентов».</p>
+<p v-if="v.onlineNew" class="bp-online-new">Новых онлайн-записей: {{ v.onlineNew }} <button type="button" @click="v.onlineSeen">Посмотреть</button></p>
 <div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>одна запись</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>выбор мастера</small></button></div>
 </section>
 <template v-if="v.sl.salon">
@@ -2328,7 +2333,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-for="(a, $index) in v.dayAppts">
 <div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
 <span style="font-family: Lato, Arial, sans-serif; font-size: 18px; font-weight: 700; min-width: 64px">{{ a.time }}</span>
-<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}<template v-if="a.master"> · мастер {{ a.master }}</template></span></div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}<template v-if="a.master"> · мастер {{ a.master }}</template><span v-if="a.online" class="bp-online-tag">онлайн</span></span></div>
 <span style="font-size: 16px; font-weight: 700">{{ a.price }}</span>
 <template v-if="a.done">
 <button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: none; background: var(--bp-bg-eff7ef,#EFF7EF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">✓ Выполнено</button>
@@ -3593,7 +3598,7 @@ var dayAppts = sphereAppointments.filter(function (a) { return a.date === st.day
   return { id: a.id, apPrice: money(bpcNum(a.price)), apTime: money(timeCost), apMats: money(mCost), apCost: money(apCost), apProfit: money(apProfit), apLoss: apProfit < 0, matOpen: mOpen, matToggle: function () { up({ apptMatOpen: mOpen ? '' : a.id }); }, matRows: mRows, matTotal: money(mCost), matCount: curM.length, matEdited: !!a.mats,
     matAddOpts: addOpts, matAddGroups: addGroups, matAddMine: addOpts.filter(function (o) { return o.mine; }), matAdd: function (ev) { var o = addOpts.filter(function (x) { return x.name === ev.target.value; })[0]; ev.target.value = ''; if (!o) { return; } saveM(curM.concat([{ name: o.name, unit: o.unit, use: String(o.use || 1), base: String(o.use || 1) }])); },
     matReset: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var def = self.matsFor(a.svc); if (a.done) { deduct(a.svc, -1, lb, curM); deduct(a.svc, 1, lb, def); } up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { if (k !== 'mats') { y[k] = x[k]; } }); return y; }) }); },
-    time: a.time, client: nameOf(a.clientId), service: self.svcOf(a.svc).name, price: money(a.price), done: a.done, notDone: !a.done,
+    online: !!a.online, time: a.time, client: nameOf(a.clientId), service: self.svcOf(a.svc).name, price: money(a.price), done: a.done, notDone: !a.done,
     toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb, a.mats); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
     remove: function () { up({ appts: st.appts.filter(function (x) { return x.id !== a.id; }) }); } };
 });
@@ -3756,7 +3761,7 @@ return {
       fromContacts: function () { if (!(navigator.contacts && navigator.contacts.select)) { up({ cNote: 'Этот браузер не открывает контакты. Откройте сайт в Google Chrome на Android — или впишите имя и телефон вручную.' }); return; } navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (res) { var c = res && res[0]; if (!c) { return; } var name = String((c.name && c.name[0]) || '').trim(); var phone = String((c.tel && c.tel[0]) || '').trim(); var pd = phone.replace(/\D/g, ''); var ex = st.clients.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (ex) { pickC(ex); return; } addAndPick(name || phone || 'Клиент', phone, 'Добавлен из контактов'); }).catch(function () {}); }
     };
   })(),
-  tabOnline: st.tab === 'online',
+  tabOnline: st.tab === 'online', onlineNew: st.onlineNew || 0, onlineSeen: function () { up({ onlineNew: 0, tab: 'appts' }); },
   sl: (function () {
     var L2 = self.lib(); var kf = L2.bpcKey, addD = L2.bpcAdd, parse = L2.bpcParse;
     var sMasters = (st.staff || []).filter(function (m) { return m.sph && m.sph[active.id]; });
@@ -3807,12 +3812,26 @@ return {
       note: st.slotNote || '', dayKey: day
     };
   })(),
-  online: (function () { var url = location.href.split('#')[0].replace(/[^/]*$/, '') + 'booking.html?mode=' + (st.bookMode === 'salon' ? 'salon' : 'solo') + '&view=settings';
+  online: (function () { var url = location.href.split('#')[0].replace(/[^/]*$/, '') + 'book.html';
+    try {
+      var pubBusy = st.appts.map(function (x) { return { date: x.date, time: x.time, dur: bpDur(x.svc), master: x.master || '' }; });
+      var pub = { v: 1, name: profile.name, initial: profile.initial, phone: profile.phone, mode: st.bookMode === 'salon' ? 'salon' : 'solo', cur: cur,
+        activities: niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id; var own = bpcNum(st.prices[k]); var c = self.calc(k); return { key: k, name: sv.name, minutes: bpDur(k), price: own > 0 ? own : c.rec }; }) }; }).filter(function (a) { return a.services.length; }),
+        staff: (st.staff || []).map(function (m) { return { id: m.id, name: m.name, sph: Object.keys(m.sph || {}).filter(function (k) { return m.sph[k]; }) }; }),
+        slots: st.slots || {}, slotsBy: st.slotsBy || {}, busy: pubBusy, today: st.today };
+      var pj = JSON.stringify(pub); if (window.BP_PUB_LAST !== pj) { window.BP_PUB_LAST = pj; localStorage.setItem('bp-public-v1', pj); }
+      var q = JSON.parse(localStorage.getItem('bp-public-requests') || '[]');
+      if (q.length && !window.BP_IMPORTING) { window.BP_IMPORTING = true; setTimeout(function () { try {
+        var cls = st.clients.slice(), aps = st.appts.slice(), seq = st.seq;
+        q.forEach(function (rq) { var pd = String(rq.phone || '').replace(/\D/g, ''); var c = cls.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (!c) { c = { id: 'c' + seq, name: rq.name, phone: rq.phone || '', note: 'Записалась онлайн' }; seq += 1; cls.push(c); } var own = bpcNum(st.prices[rq.svc]); aps.push({ id: 'a' + seq, clientId: c.id, svc: rq.svc, date: rq.date, time: rq.time, price: own > 0 ? own : self.calc(rq.svc).rec, done: false, master: rq.master || undefined, online: true }); seq += 1; });
+        localStorage.setItem('bp-public-requests', '[]'); up({ clients: cls, appts: aps, seq: seq, onlineNew: (st.onlineNew || 0) + q.length });
+      } finally { window.BP_IMPORTING = false; } }, 0); }
+    } catch (e) {}
     var prep = function () { try { var catalog = niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id, c = self.calc(k), own = bpcNum(st.prices[k]); return { id: k, name: sv.name, minutes: Math.round(c.time * 60), price: own > 0 ? own : c.rec, rec: c.rec, currency: cur }; }) }; }); sessionStorage.setItem('bp-booking-catalog', JSON.stringify(catalog)); } catch (e) {} };
     return { url: url, copied: !!st.onlineCopied,
       copy: function () { try { navigator.clipboard.writeText(url).then(function () { up({ onlineCopied: true }); setTimeout(function () { up({ onlineCopied: false }); }, 2000); }); } catch (e) {} },
       share: function () { if (navigator.share) { navigator.share({ title: 'Запись онлайн', url: url }).catch(function () {}); } else { try { navigator.clipboard.writeText(url); up({ onlineCopied: true }); } catch (e) {} } },
-      open: function () { prep(); location.assign(url); } }; })(),
+      open: function () { prep(); window.open(url, '_blank'); } }; })(),
   tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
   units: ['шт', 'мл', 'л', 'г', 'кг', 'пара', 'м', 'см', 'линия'].map(function (v) { return { v: v }; }),
   currencies: serviceCurrencies.map(([code, name]) => ({v: window.BP_CUR_SYM(code), label: name + ' (' + code + ')'})), set: st.set, hourCost: money(r.hour),
@@ -3940,7 +3959,7 @@ function dc(Logic, tpl, props) {
   };
 }
 
-var SAVE_KEYS = ['set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'salonSvcOpen', 'slotMaster'];
+var SAVE_KEYS = ['set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'salonSvcOpen', 'slotMaster', 'onlineNew'];
 var DAY = 86400000;
 
 function pick(state) {

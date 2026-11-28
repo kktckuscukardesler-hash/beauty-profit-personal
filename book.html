@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Онлайн-запись</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2B1D24;background:radial-gradient(900px 420px at 100% -10%,#F6E4EC 0%,transparent 60%),radial-gradient(800px 420px at -10% 110%,#F5EBDD 0%,transparent 55%),#FBF8F5;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 120px}
+.cover{height:110px;margin:0 -16px;background:linear-gradient(125deg,#713950,#352532);position:relative}
+.cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#E9D3A6,#C9A46A,#E9D3A6,transparent)}
+.head{display:flex;align-items:flex-end;gap:14px;margin-top:-44px;position:relative}
+.ava{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:800;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);border:3px solid #FBF8F5;box-shadow:0 10px 24px -10px #5E1A38aa,inset 0 0 0 2px #E9D3A666;flex:none}
+.head>div:last-child{padding-top:52px}
+.head h1{margin:0 0 4px;font-size:26px;line-height:1.1}
+.head small{display:block;color:#776A71;font-size:13px;margin-bottom:6px}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 6px;padding:4px;border-radius:14px;background:#F1E7EC}
+.seg button{min-height:42px;border:none;border-radius:11px;background:transparent;color:#776A71;font-weight:700}
+.seg button.on{background:#fff;color:#2B1D24;box-shadow:0 2px 8px #5E1A3822}
+h2{font-size:19px;margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #E7D5CB;background:#fff;color:#5E1A38;font-weight:700;transition:all .2s}
+.chips button.on{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);color:#FFF7F0;border-color:#4E1530;box-shadow:0 8px 18px -10px #5E1A38}
+.card{background:#fff;border:1px solid #EBDDD3;border-radius:20px;box-shadow:0 14px 34px -22px #5E1A3866;overflow:hidden}
+.svc{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:none;border-bottom:1px solid #F1E7EC;background:#fff;text-align:left;color:inherit}
+.svc:last-child{border-bottom:none}
+.svc span{flex:1;display:flex;flex-direction:column;gap:2px}
+.svc b{font-size:16px}
+.svc small{color:#776A71;font-size:14px}.svc small em{font-style:normal;color:#8E2F56;font-weight:800;margin-right:6px}
+.svc i{width:24px;height:24px;border-radius:50%;border:2px solid #E2D2D9;flex:none;transition:all .2s}
+.svc.on{background:#FBF3F6}.svc.on i{border:7px solid #8E2F56}
+.empty{padding:18px;text-align:center;color:#776A71;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(251,248,245,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #EBDDD3}
+.bar .in{max-width:560px;margin:0 auto}
+.go{width:100%;min-height:54px;border-radius:999px;border:1px solid #3F0F26;color:#FFF7F0;font-size:17px;font-weight:800;background:linear-gradient(135deg,#4E1530,#7E2A4E 45%,#A9476F);box-shadow:inset 0 1px 0 #ffffff33,0 10px 24px -10px #5E1A38aa}
+.go:disabled{opacity:.45;box-shadow:none}
+.made{text-align:center;color:#9a8a92;font-size:12px;margin-top:18px}.made b{color:#8E2F56}
+.back{display:inline-flex;align-items:center;gap:6px;margin:16px 0 0;padding:6px 12px;border-radius:999px;border:1px solid #E2BFD0;background:#fff;color:#8E2F56;font-weight:700}
+.pick{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#FFFDF8,#FBF0F4);border:1px solid #E9D3A6}
+.pick b{display:block}.pick small{color:#776A71}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.cal-h b{font-size:18px}
+.nav{width:38px;height:38px;border-radius:50%;border:1px solid #E2D2D9;background:#fff;color:#8E2F56;font-size:20px;line-height:1}
+.nav:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dw{font-size:12px;color:#776A71;padding:4px 0}
+.cal button{aspect-ratio:1;max-height:48px;border:none;border-radius:50%;background:transparent;color:#C5B7BE;font-weight:700;font-size:15px}
+.cal button.free{color:#2B1D24;background:#F6EDF1}
+.cal button.on{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);color:#fff;box-shadow:0 6px 14px -6px #5E1A38aa}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.times button{min-height:44px;border-radius:12px;border:1px solid #E6D3DB;background:#F6EDF1;color:#5E1A38;font-weight:700}
+.times button.on{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);color:#fff;border-color:#4E1530}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;margin-top:12px}
+input{min-height:50px;border-radius:14px;border:1px solid #E6D6CC;padding:0 14px;font-size:16px;background:#fff;color:inherit}
+input:focus{outline:none;border-color:#C9A46A;box-shadow:0 0 0 3px #E9D3A655}
+.err{color:#9B2C20;font-weight:700;font-size:14px;margin-top:10px}
+.ok{text-align:center;padding:40px 10px}
+.ok .tick{width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;background:linear-gradient(135deg,#2E7D4F,#56A874)}
+.info p{margin:8px 0}
+.staff{display:flex;flex-wrap:wrap;gap:8px}
+.staff button{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid #E7D5CB;background:#fff;font-weight:700;color:#2B1D24}
+.staff button span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#4E1530,#8E2F56)}
+.staff button.on{border:1.5px solid #C9A46A;box-shadow:0 0 0 3px #E9D3A655}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="bar" id="bar" hidden><div class="in"><button class="go" id="go" type="button"></button></div></div>
+<script>
+(function () {
+  var P = null; try { P = JSON.parse(localStorage.getItem('bp-public-v1') || 'null'); } catch (e) {}
+  var app = document.getElementById('app'), bar = document.getElementById('bar'), go = document.getElementById('go');
+  var MON = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var MONG = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  var DOW = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var key = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var parse = function (k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  var mins = function (t) { var p = String(t).split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
+  var dur = function (m) { return m >= 60 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '') : m + ' мин'; };
+  if (!P) { app.innerHTML = '<div class="ok"><h1>Онлайн-запись</h1><p>Страница записи пока не настроена. Откройте Beauty Profit на этом устройстве и зайдите в раздел «Онлайн-запись».</p></div>'; return; }
+  var now = new Date(); var todayK = key(now);
+  var S = { tab: 'book', step: 1, act: (P.activities[0] || {}).id, svc: null, master: '', month: todayK.slice(0, 7), date: null, time: null, name: '', phone: '', err: '' };
+  var queue = function () { try { return JSON.parse(localStorage.getItem('bp-public-requests') || '[]'); } catch (e) { return []; } };
+  var actOf = function (id) { return P.activities.filter(function (a) { return a.id === id; })[0]; };
+  var svcOf = function (k) { var r = null; P.activities.forEach(function (a) { a.services.forEach(function (s) { if (s.key === k) { r = s; } }); }); return r; };
+  var mastersFor = function (actId) { return P.staff.filter(function (m) { return m.sph.indexOf(actId) >= 0; }); };
+  var busyFor = function (m, date) { var list = P.busy.concat(queue().map(function (q) { return { date: q.date, time: q.time, dur: q.dur || 60, master: q.master || '' }; })); return list.filter(function (b) { return b.date === date && (b.master || '') === (m || ''); }); };
+  var windowsFor = function (m, date) { return (P.mode === 'salon' ? ((P.slotsBy[m] || {})[date] || []) : (P.slots[date] || [])).slice().sort(); };
+  var freeFor = function (m, date, d) {
+    var bz = busyFor(m, date); var nowM = now.getHours() * 60 + now.getMinutes();
+    return windowsFor(m, date).filter(function (t) { var a = mins(t), b = a + d; if (date < todayK || (date === todayK && a <= nowM)) { return false; } return !bz.some(function (x) { var xa = mins(x.time); return xa < b && a < xa + x.dur; }); });
+  };
+  var candidates = function () { if (P.mode !== 'salon') { return ['']; } if (S.master) { return [S.master]; } return mastersFor(S.act).map(function (m) { return m.id; }); };
+  var freeTimes = function (date) { var s = svcOf(S.svc); if (!s) { return {}; } var out = {}; candidates().forEach(function (m) { freeFor(m, date, s.minutes).forEach(function (t) { if (!out[t]) { out[t] = m; } }); }); return out; };
+
+  function render() {
+    var h = '<div class="cover"></div><div class="head"><div class="ava">' + esc(P.initial || 'B') + '</div><div><h1>' + esc(P.name) + '</h1><small>' + (P.mode === 'salon' ? 'Салон' : 'Мастер') + ' · онлайн-запись</small></div></div>';
+    if (S.step === 4) { var sv = svcOf(S.svc); var mm = P.staff.filter(function (x) { return x.id === S.master; })[0];
+      h += '<div class="ok"><div class="tick">✓</div><h2>Вы записаны!</h2><p><b>' + esc(sv.name) + '</b><br>' + parse(S.date).getDate() + ' ' + MONG[parse(S.date).getMonth()] + ', ' + esc(S.time) + (mm ? '<br>Мастер: ' + esc(mm.name) : '') + '</p><p style="color:#776A71">Мастер получил вашу запись. Если планы изменятся — напишите ему.</p><button class="back" id="again" type="button">Записаться ещё</button></div>';
+      app.innerHTML = h; bar.hidden = true; document.getElementById('again').onclick = function () { S = { tab: 'book', step: 1, act: S.act, svc: null, master: '', month: todayK.slice(0, 7), date: null, time: null, name: '', phone: '', err: '' }; render(); }; return; }
+    if (S.step === 1) {
+      h += '<div class="seg"><button type="button" data-tab="book" class="' + (S.tab === 'book' ? 'on' : '') + '">Запись</button><button type="button" data-tab="info" class="' + (S.tab === 'info' ? 'on' : '') + '">Инфо</button></div>';
+      if (S.tab === 'info') {
+        h += '<div class="card info" style="padding:16px"><p><b>' + esc(P.name) + '</b></p>' + (P.phone ? '<p>Телефон: <a href="tel:' + esc(P.phone) + '">' + esc(P.phone) + '</a></p>' : '') + '<p>Направления: ' + P.activities.map(function (a) { return esc(a.label); }).join(', ') + '</p></div>';
+      } else if (!P.activities.length) {
+        h += '<div class="card empty">Услуг пока нет.</div>';
+      } else {
+        h += '<h2>Выберите направление</h2><div class="chips">' + P.activities.map(function (a) { return '<button type="button" data-act="' + esc(a.id) + '" class="' + (a.id === S.act ? 'on' : '') + '">' + esc(a.label) + '</button>'; }).join('') + '</div>';
+        var A = actOf(S.act);
+        h += '<h2>Услуги</h2><div class="card">' + A.services.map(function (s) { return '<button type="button" class="svc' + (s.key === S.svc ? ' on' : '') + '" data-svc="' + esc(s.key) + '"><span><b>' + esc(s.name) + '</b><small><em>' + Math.round(s.price) + ' ' + esc(P.cur) + '</em>' + dur(s.minutes) + '</small></span><i></i></button>'; }).join('') + '</div>';
+        if (P.mode === 'salon' && S.svc) { var ms = mastersFor(S.act);
+          h += '<h2>Мастер</h2>' + (ms.length ? '<div class="staff"><button type="button" data-m="" class="' + (!S.master ? 'on' : '') + '"><span>★</span>Любой</button>' + ms.map(function (m) { return '<button type="button" data-m="' + esc(m.id) + '" class="' + (m.id === S.master ? 'on' : '') + '"><span>' + esc(m.name.charAt(0).toUpperCase()) + '</span>' + esc(m.name) + '</button>'; }).join('') + '</div>' : '<div class="card empty">В этом направлении пока нет мастеров.</div>'); }
+      }
+      h += '<p class="made">Сделано в <b>Beauty Profit</b></p>';
+      app.innerHTML = h;
+      bar.hidden = S.tab !== 'book'; go.textContent = 'Записаться'; go.disabled = !S.svc;
+      go.onclick = function () { S.step = 2; S.date = null; S.time = null; render(); window.scrollTo(0, 0); };
+      app.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.tab; render(); }; });
+      app.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { S.act = b.dataset.act; S.svc = null; S.master = ''; render(); }; });
+      app.querySelectorAll('[data-svc]').forEach(function (b) { b.onclick = function () { S.svc = S.svc === b.dataset.svc ? null : b.dataset.svc; render(); }; });
+      app.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { S.master = b.dataset.m; render(); }; });
+      return;
+    }
+    var sv2 = svcOf(S.svc);
+    h += '<button class="back" type="button" id="back">‹ Назад</button><div class="pick"><div><b>' + esc(sv2.name) + '</b><small>' + dur(sv2.minutes) + '</small></div><b>' + Math.round(sv2.price) + ' ' + esc(P.cur) + '</b></div>';
+    if (S.step === 2) {
+      var first = parse(S.month + '-01'); var nd = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(); var lead = (first.getDay() + 6) % 7;
+      var minM = todayK.slice(0, 7); var maxD = new Date(now.getFullYear(), now.getMonth() + 12, 1); var maxM = key(maxD).slice(0, 7);
+      h += '<div class="cal-h"><button class="nav" id="pm" type="button" ' + (S.month <= minM ? 'disabled' : '') + ' aria-label="Предыдущий месяц">‹</button><b>' + MON[first.getMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + first.getFullYear() + '</b><button class="nav" id="nm" type="button" ' + (S.month >= maxM ? 'disabled' : '') + ' aria-label="Следующий месяц">›</button></div>';
+      h += '<div class="cal">' + DOW.map(function (d) { return '<span class="dw">' + d + '</span>'; }).join('') + new Array(lead + 1).join('<span></span>');
+      var anyFree = false;
+      for (var i = 1; i <= nd; i++) { var k = key(new Date(first.getFullYear(), first.getMonth(), i)); var fr = Object.keys(freeTimes(k)).length > 0; if (fr) { anyFree = true; } h += '<button type="button" data-d="' + k + '" class="' + (fr ? 'free' : '') + (k === S.date ? ' on' : '') + '" ' + (fr ? '' : 'disabled') + '>' + i + '</button>'; }
+      h += '</div>';
+      if (!anyFree) { h += '<p class="empty">В этом месяце свободного времени нет — посмотрите следующий месяц.</p>'; }
+      if (S.date) { var ft = freeTimes(S.date); var ts = Object.keys(ft).sort();
+        h += '<h2>Доступное время на ' + parse(S.date).getDate() + ' ' + MONG[parse(S.date).getMonth()] + ':</h2><div class="times">' + ts.map(function (t) { return '<button type="button" data-t="' + t + '" class="' + (t === S.time ? 'on' : '') + '">' + t + '</button>'; }).join('') + '</div>'; }
+      app.innerHTML = h; bar.hidden = false; go.textContent = 'Далее'; go.disabled = !S.time;
+      go.onclick = function () { var ft2 = freeTimes(S.date); if (P.mode === 'salon' && !S.master) { S.autoMaster = ft2[S.time]; } S.step = 3; render(); window.scrollTo(0, 0); };
+      document.getElementById('pm').onclick = function () { var d = parse(S.month + '-01'); S.month = key(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7); render(); };
+      document.getElementById('nm').onclick = function () { var d = parse(S.month + '-01'); S.month = key(new Date(d.getFullYear(), d.getMonth() + 1, 1)).slice(0, 7); render(); };
+      app.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { S.date = b.dataset.d; S.time = null; render(); var t = app.querySelector('.times'); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }; });
+      app.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { S.time = b.dataset.t; render(); }; });
+    } else {
+      var mid = S.master || S.autoMaster || ''; var mm2 = P.staff.filter(function (x) { return x.id === mid; })[0];
+      h += '<div class="pick"><div><b>' + parse(S.date).getDate() + ' ' + MONG[parse(S.date).getMonth()] + ', ' + esc(S.time) + '</b>' + (mm2 ? '<small>Мастер: ' + esc(mm2.name) + '</small>' : '') + '</div></div>';
+      h += '<h2>Ваши данные</h2><label>Имя и фамилия<input id="nm1" autocomplete="name" value="' + esc(S.name) + '" maxlength="80"></label><label>Телефон<input id="ph1" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(S.phone) + '" maxlength="25"></label>' + (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '');
+      app.innerHTML = h; bar.hidden = false; go.textContent = 'Подтвердить запись'; go.disabled = false;
+      go.onclick = function () {
+        S.name = document.getElementById('nm1').value.trim(); S.phone = document.getElementById('ph1').value.trim();
+        if (!S.name || S.phone.replace(/\D/g, '').length < 6) { S.err = 'Впишите имя и номер телефона'; render(); return; }
+        var free = freeFor(mid, S.date, sv2.minutes); if (free.indexOf(S.time) < 0) { S.err = 'Это время только что заняли — выберите другое'; S.step = 2; S.time = null; render(); return; }
+        var q = queue(); q.push({ id: 'r' + Date.now(), name: S.name, phone: S.phone, svc: S.svc, date: S.date, time: S.time, master: mid, dur: sv2.minutes, created: new Date().toISOString() });
+        localStorage.setItem('bp-public-requests', JSON.stringify(q)); S.err = ''; S.step = 4; render(); window.scrollTo(0, 0);
+      };
+    }
+    document.getElementById('back').onclick = function () { S.step -= 1; S.err = ''; render(); };
+  }
+  render();
+})();
+</script>
+</body>
+</html>
