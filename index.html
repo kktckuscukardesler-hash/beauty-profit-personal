@@ -2103,9 +2103,9 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-else>
 <template v-if="!v.cli.creating">
 <input class="bp-cli-search" type="search" placeholder="Имя, фамилия или телефон" aria-label="Найти клиента" autocomplete="off" :value="v.cli.q" @input="v.cli.setQ">
-<div v-if="v.cli.matches.length" class="bp-cli-list"><small v-if="!v.cli.q">Недавние клиенты</small><button v-for="c in v.cli.matches" :key="c.id" type="button" @click="c.pick"><span class="bp-cli-ava">{{ c.initial }}</span><span class="bp-cli-who"><b>{{ c.name }}</b><small>{{ c.phone || 'без телефона' }}</small></span></button></div>
-<p v-else-if="v.cli.q" class="bp-cli-none">В базе нет «{{ v.cli.q }}»</p>
-<div class="bp-cli-actions"><button type="button" class="bp-cli-new-btn" @click="v.cli.startNew">+ Новый клиент</button><button type="button" class="bp-cli-contacts" @click="v.cli.fromContacts">Из контактов телефона</button></div>
+<div v-if="v.cli.matches.length" class="bp-cli-list"><small>Ваши клиенты</small><button v-for="c in v.cli.matches" :key="c.id" type="button" @click="c.pick"><span class="bp-cli-ava">{{ c.initial }}</span><span class="bp-cli-who"><b>{{ c.name }}</b><small>{{ c.phone || 'без телефона' }}</small></span></button></div>
+<p v-else-if="v.cli.q" class="bp-cli-none">В базе нет «{{ v.cli.q }}» — добавьте как нового</p>
+<div class="bp-cli-actions"><button type="button" class="bp-cli-new-btn" @click="v.cli.startNew">+ Новый клиент<template v-if="v.cli.q">: {{ v.cli.q }}</template></button><button type="button" class="bp-cli-contacts" @click="v.cli.fromContacts">Из контактов телефона</button></div>
 </template>
 <div v-else class="bp-cli-new">
 <div class="bp-cli-new-h"><b>Новый клиент</b><button type="button" class="bp-cli-back" @click="v.cli.cancelNew">← Назад к поиску</button></div>
@@ -3523,7 +3523,7 @@ return {
     var pickC = function (c) { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = c.id; up({ aform: f, aformError: false, cq: '', cNew: false, cNote: '' }); };
     var addAndPick = function (name, phone, note) { var id = 'c' + st.seq; var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = id; up({ clients: st.clients.concat([{ id: id, name: name, phone: phone || '', note: '' }]), seq: st.seq + 1, aform: f, aformError: false, cq: '', cNew: false, cNewErr: false, cNote: note || '' }); };
     var list = st.clients.slice();
-    var matches = q ? list.filter(function (c) { return (c.name || '').toLowerCase().indexOf(ql) >= 0 || (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); }) : list.slice().reverse();
+    var matches = q ? list.filter(function (c) { return (c.name || '').toLowerCase().indexOf(ql) >= 0 || (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); }) : [];
     var selC = st.clients.filter(function (c) { return c.id === st.aform.clientId; })[0];
     var isPhone = qd.length >= 5 && qd.length >= q.replace(/\s/g, '').length - 2;
     var parts = isPhone ? [] : q.split(/\s+/);
