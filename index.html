@@ -1056,6 +1056,12 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-cli-save{min-height:44px;border-radius:999px;border:none;font-weight:800;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);cursor:pointer;font-family:inherit}
 .bp-cli-err{margin:0;color:#9B2C20;font-size:13px;font-weight:700}
 .bp-cli-note{margin:0;font-size:13px;color:#1C6B30;font-weight:700}
+
+.bp-salon-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:none;background:none;color:inherit;cursor:pointer;text-align:left;font-family:inherit}
+.bp-salon-toggle .bp-salon-h{flex:1}
+.bp-salon-toggle svg{flex:none;color:#8E2F56;transition:transform .3s}
+.bp-salon-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.bp-salon-svcs.closed{padding:16px 20px}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2048,12 +2054,15 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </div>
 
 <div v-if="v.salonMode" :key="'salon'" class="bp-salon bp-mode-pane">
-<section class="bp-salon-card" aria-label="Услуги направления">
-<div class="bp-salon-h"><h2>{{ v.sphereLabel }}</h2><span>{{ v.salonSvc.length }} услуг</span></div>
+<section class="bp-salon-card bp-salon-svcs" :class="{closed: !v.salonSvcOpen}" aria-label="Услуги направления">
+<button type="button" class="bp-salon-toggle" :aria-expanded="v.salonSvcOpen ? 'true' : 'false'" @click="v.salonSvcToggle"><span class="bp-salon-h"><h2>{{ v.sphereLabel }}</h2><span>{{ v.salonSvc.length }} услуг</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<template v-if="v.salonSvcOpen">
 <p class="bp-salon-hint" v-if="v.sphereStaff.length">Мастера: {{ v.sphereStaff.join(', ') }}</p>
 <p class="bp-salon-hint warn" v-else>В этом направлении пока нет мастера — отметьте его выше.</p>
 <div v-if="!v.salonSvc.length" class="bp-salon-empty">Нет услуг — добавьте их в «Мои услуги».</div>
 <button v-for="sv in v.salonSvc" :key="sv.key" type="button" class="bp-salon-svc" :class="{on: sv.on}" @click="sv.pick"><span><b>{{ sv.name }}</b><small>{{ sv.time }}</small></span><em>{{ sv.price }}</em></button>
+</template>
+<p v-else class="bp-salon-hint">{{ v.sphereStaff.length ? 'Мастера: ' + v.sphereStaff.join(', ') + ' · ' : '' }}Нажмите, чтобы посмотреть услуги</p>
 </section>
 <section class="bp-salon-card bp-salon-staff" aria-label="Мастера салона">
 <div class="bp-salon-h"><h2>Мастера</h2><span>{{ v.staffList.length }}</span></div>
@@ -3519,6 +3528,7 @@ return {
   catClose: function () { up({ catOpen: false, catPicked: {}, catQ: '' }); },
   catSearch: function (e) { up({ catQ: e.target.value }); },
   catCustom: function () { var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.concat([{ name: '', unit: 'шт', pack: '', hint: '1', price: '', use: '1' }]); up({ mats: mm, catOpen: false, catPicked: {}, catQ: '' }); },
+  salonSvcOpen: !!st.salonSvcOpen, salonSvcToggle: function () { up({ salonSvcOpen: !st.salonSvcOpen }); },
   salonMode: salonMode, setMode: function (m) { up({ bookMode: m, aformError: false }); },
   staffList: staff.map(function (m) { var sumL = niches.filter(function (n) { return m.sph && m.sph[n.id]; }).map(function (n) { return n.label; }); return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(), summary: sumL.length ? sumL.join(', ') : 'нажмите ✎ и отметьте направления', open: st.staffOpen === m.id, toggleOpen: function () { up({ staffOpen: st.staffOpen === m.id ? '' : m.id }); },
     remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
