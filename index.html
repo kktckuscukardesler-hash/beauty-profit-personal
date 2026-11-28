@@ -976,6 +976,40 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-online-entry .bp-format-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .bp-format-choice button{min-height:68px;padding:10px;border-radius:16px;background:#ffeff5;color:#632442;border:1px solid #e3b8cb;font:700 clamp(16px,3vw,20px)/1.2 system-ui;cursor:pointer}
 .bp-format-choice button+button{background:#663449;color:white}
+
+.bp-online-entry .bp-mode-switch,.bp-mode-switch{position:relative;display:grid!important;flex-wrap:nowrap;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:6px;border-radius:20px;background:#ffffff1a;border:1px solid #ffffff33}
+.bp-mode-switch .bp-selection-glide{position:absolute;left:0;top:0;border-radius:15px;background:linear-gradient(135deg,#FFF8EA,#F3DDB2 55%,#E7C687);box-shadow:inset 0 1px 0 #fff9,0 8px 18px -8px #000a;transition:transform .45s cubic-bezier(.2,.9,.25,1.15),width .45s,height .45s;pointer-events:none}
+.bp-mode-switch button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:8px;border:none;border-radius:15px;background:transparent;color:#FBEFE6;cursor:pointer;font-family:inherit;transition:color .3s}
+.bp-mode-switch button b{font-size:clamp(15px,3.6vw,19px);font-weight:800}
+.bp-mode-switch button small{font-size:12px;opacity:.8}
+.bp-mode-switch button[aria-pressed=true]{color:#4A2E0E}
+.bp-mode-switch:not([data-glide]) button[aria-pressed=true]{background:linear-gradient(135deg,#FFF8EA,#E7C687)}
+@keyframes bpPaneIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.bp-mode-pane{animation:bpPaneIn .5s cubic-bezier(.2,.8,.2,1) both}
+.bp-salon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.bp-salon-card{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eae3e7,#EAE3E7);box-shadow:0 14px 34px -22px #5E1A3866;position:relative}
+.bp-salon-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;background:linear-gradient(90deg,transparent,#E9D3A6,#C9A46A,#E9D3A6,transparent)}
+.bp-salon-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.bp-salon-h h2{margin:0;font-size:22px}
+.bp-salon-h span{font-size:13px;font-weight:700;color:var(--bp-text-776a71,#776A71)}
+.bp-salon-hint{margin:0;font-size:13.5px;color:var(--bp-text-776a71,#776A71)}.bp-salon-hint.warn{color:#9B2C20}
+.bp-salon-empty{padding:16px;border:1px dashed var(--bp-line-d8cdd3,#D8CDD3);border-radius:14px;text-align:center;font-size:14px;color:var(--bp-text-776a71,#776A71)}
+.bp-staff{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:var(--bp-bg-f7f1f4,#F9F3F6);border:1px solid var(--bp-line-eae3e7,#EFE4EA)}
+.bp-staff-top{display:flex;align-items:center;gap:10px}
+.bp-staff-top b{flex:1;font-size:16px}
+.bp-staff-ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);box-shadow:inset 0 0 0 1px #E9D3A666}
+.bp-staff-del{width:36px;height:36px;border-radius:50%;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-ffffff,#fff);color:#9B2C20;font-size:20px;line-height:1;cursor:pointer}
+.bp-staff-sph{display:flex;flex-wrap:wrap;gap:6px}
+.bp-staff-sph button{min-height:34px;padding:5px 12px;border-radius:999px;border:1px solid var(--bp-line-d8cdd3,#E2D2D9);background:var(--bp-bg-ffffff,#fff);color:var(--bp-text-30272d,#30272D);font:600 13px inherit;cursor:pointer;transition:background .2s,color .2s}
+.bp-staff-sph button[aria-pressed=true]{background:#8E2F56;border-color:#8E2F56;color:#fff}
+.bp-staff-add{display:flex;gap:8px;flex-wrap:wrap}
+.bp-staff-add input{flex:1 1 160px;min-height:46px;border-radius:12px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);padding:0 12px;font-size:15px;background:var(--bp-bg-ffffff,#fff);color:inherit}
+.bp-staff-add button{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#F3DDB2 55%,#E7C687);color:#4A2E0E;font-weight:800;cursor:pointer}
+.bp-salon-svc{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--bp-line-eae3e7,#EAE3E7);background:var(--bp-bg-ffffff,#fff);color:inherit;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.bp-salon-svc:hover{transform:translateY(-1px);border-color:#C9A46A}
+.bp-salon-svc.on{border:1.5px solid #C9A46A;box-shadow:0 0 0 3px #E9D3A655}
+.bp-salon-svc span{display:flex;flex-direction:column;gap:2px}.bp-salon-svc b{font-size:16px}.bp-salon-svc small{font-size:13px;color:var(--bp-text-776a71,#776A71)}
+.bp-salon-svc em{font-style:normal;font-weight:800;font-size:17px;color:#8E2F56;white-space:nowrap}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1953,7 +1987,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div style="display: flex; flex-direction: column; gap: 20px">
 <section class="bp-online-entry" aria-label="Онлайн-запись">
 <h2>Онлайн-запись</h2>
-<div class="bp-format-choice"><button type="button" @click="v.enterBooking('solo')">Работаю на себя</button><button type="button" @click="v.enterBooking('salon')">Салон</button></div>
+<div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>мои записи</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>мастера и направления</small></button></div>
 </section>
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px">
@@ -1967,13 +2001,32 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </template>
 </div>
 
+<div v-if="v.salonMode" :key="'salon'" class="bp-salon bp-mode-pane">
+<section class="bp-salon-card" aria-label="Мастера салона">
+<div class="bp-salon-h"><h2>Мастера салона</h2><span>{{ v.staffList.length }}</span></div>
+<p class="bp-salon-hint">Отметьте, в каких направлениях работает каждый мастер.</p>
+<div v-if="!v.staffList.length" class="bp-salon-empty">Пока нет мастеров — добавьте первого ниже.</div>
+<div v-for="m in v.staffList" :key="m.id" class="bp-staff">
+<div class="bp-staff-top"><span class="bp-staff-ava">{{ m.initial }}</span><b>{{ m.name }}</b><button type="button" class="bp-staff-del" :aria-label="'Удалить мастера ' + m.name" @click="m.remove">×</button></div>
+<div class="bp-staff-sph"><button v-for="sp in m.spheres" :key="sp.id" type="button" :aria-pressed="sp.on" @click="sp.toggle">{{ sp.on ? '✓ ' : '' }}{{ sp.label }}</button></div>
+</div>
+<form class="bp-staff-add" @submit.prevent="v.staffAdd"><input :value="v.staffDraft" @input="v.staffSetDraft" placeholder="Имя мастера" maxlength="60" aria-label="Имя мастера"><button type="submit">+ Добавить мастера</button></form>
+</section>
+<section class="bp-salon-card" aria-label="Услуги направления">
+<div class="bp-salon-h"><h2>{{ v.sphereLabel }}</h2><span>{{ v.salonSvc.length }} услуг</span></div>
+<p class="bp-salon-hint" v-if="v.sphereStaff.length">Мастера: {{ v.sphereStaff.join(', ') }}</p>
+<p class="bp-salon-hint warn" v-else>В этом направлении пока нет мастера — отметьте его выше.</p>
+<div v-if="!v.salonSvc.length" class="bp-salon-empty">Нет услуг — добавьте их в «Мои услуги».</div>
+<button v-for="sv in v.salonSvc" :key="sv.key" type="button" class="bp-salon-svc" :class="{on: sv.on}" @click="sv.pick"><span><b>{{ sv.name }}</b><small>{{ sv.time }}</small></span><em>{{ sv.price }}</em></button>
+</section>
+</div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <section aria-label="Записи на день" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ v.dayTitle }}</h2>
 <template v-for="(a, $index) in v.dayAppts">
 <div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
 <span style="font-family: Lato, Arial, sans-serif; font-size: 18px; font-weight: 700; min-width: 64px">{{ a.time }}</span>
-<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}</span></div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}<template v-if="a.master"> · мастер {{ a.master }}</template></span></div>
 <span style="font-size: 16px; font-weight: 700">{{ a.price }}</span>
 <template v-if="a.done">
 <button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: none; background: var(--bp-bg-eff7ef,#EFF7EF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">✓ Выполнено</button>
@@ -1997,6 +2050,12 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-for="(o, $index) in v.clientOptions"><option :value="o.id">{{ o.name }}</option></template>
 </select>
 </label>
+<label v-if="v.salonMode" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Мастер
+<select :value="v.aformMaster" @change="v.on.aMaster" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px">
+<option value="">— выберите —</option>
+<option v-for="m in v.sphereStaffOpts" :key="m.id" :value="m.id">{{ m.name }}</option>
+</select>
+</label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Услуга
 <select :value="v.aform.svc" @change="v.on.aSvc" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px">
 <template v-for="(o, $index) in v.svcOptions"><option :value="o.key">{{ o.label }}</option></template>
@@ -2014,7 +2073,8 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <input type="number" inputmode="decimal" :placeholder="v.aformRec" :value="v.aform.price" @input="v.on.aPrice" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 12px; font-size: 15px">
 <span style="font-size: 12px; font-weight: 500; color: var(--bp-text-776a71,#776A71)">Пусто — подставится рекомендуемая цена из калькулятора</span>
 </label>
-<template v-if="v.aformError"><div style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите клиента — или сначала добавьте его во вкладке «Клиенты»</div></template>
+<div v-if="v.aformMasterErr" style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите мастера. Если списка нет — добавьте мастера и отметьте у него «{{ v.sphereLabel }}».</div>
+<template v-if="v.aformError &amp;&amp; !v.aformMasterErr"><div style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите клиента — или сначала добавьте его во вкладке «Клиенты»</div></template>
 <p v-if="!v.svcOptions.length">Добавьте услугу для этого вида деятельности в разделе «Мои услуги».</p>
 <button type="button" :disabled="!v.svcOptions.length" @click="v.on.addAppt" style="font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 48px; border-radius: 999px; border: none; background: #8E2F56; color: #FFFFFF; cursor: pointer">Добавить запись</button>
 </section>
@@ -3243,6 +3303,12 @@ var dayAppts = sphereAppointments.filter(function (a) { return a.date === st.day
     toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
     remove: function () { up({ appts: st.appts.filter(function (x) { return x.id !== a.id; }) }); } };
 });
+var staff = st.staff || [];
+var staffById = {}; staff.forEach(function (m) { staffById[m.id] = m; });
+var salonMode = st.bookMode === 'salon';
+var sphereStaffArr = staff.filter(function (m) { return m.sph && m.sph[active.id]; });
+var aformMaster = sphereStaffArr.some(function (m) { return m.id === st.aform.master; }) ? st.aform.master : (sphereStaffArr.length === 1 ? sphereStaffArr[0].id : '');
+dayAppts.forEach(function (d, i) { var src = sphereAppointments.filter(function (a) { return a.date === st.day; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[i]; d.master = src && src.master && staffById[src.master] ? staffById[src.master].name : ''; });
 var svcOptions = [];
 self.servicesOf(active.id).forEach(function (service) { svcOptions.push({ key: active.id + '|' + service.id, label: service.name || 'Без названия' }); });
 var aformSvc = svcOptions.filter(function (o) { return o.key === st.aform.svc; }).length ? st.aform.svc : (svcOptions[0] ? svcOptions[0].key : '');
@@ -3368,6 +3434,15 @@ return {
   catClose: function () { up({ catOpen: false, catPicked: {}, catQ: '' }); },
   catSearch: function (e) { up({ catQ: e.target.value }); },
   catCustom: function () { var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.concat([{ name: '', unit: 'шт', pack: '', hint: '1', price: '', use: '1' }]); up({ mats: mm, catOpen: false, catPicked: {}, catQ: '' }); },
+  salonMode: salonMode, setMode: function (m) { up({ bookMode: m, aformError: false }); },
+  staffList: staff.map(function (m) { return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(),
+    remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
+    spheres: niches.map(function (n) { var on = !!(m.sph && m.sph[n.id]); return { id: n.id, label: n.label, on: on, toggle: function () { up({ staff: staff.map(function (x) { if (x.id !== m.id) { return x; } var sp = {}; Object.keys(x.sph || {}).forEach(function (k) { sp[k] = x.sph[k]; }); sp[n.id] = !on; return { id: x.id, name: x.name, sph: sp }; }) }); } }; }) }; }),
+  staffDraft: st.staffDraft || '', staffSetDraft: function (e) { up({ staffDraft: e.target.value }); },
+  staffAdd: function () { var n = String(st.staffDraft || '').trim(); if (!n) { return; } var sp = {}; sp[active.id] = true; up({ staff: staff.concat([{ id: 'm' + Date.now(), name: n, sph: sp }]), staffDraft: '' }); },
+  sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master',
+  salonSvc: self.servicesOf(active.id).map(function (service) { var k = active.id + '|' + service.id; var c = self.calc(k); var own = bpcNum(st.prices[k]); var mins = Math.round(c.time * 60); return { key: k, name: service.name || 'Без названия', time: (mins >= 60 ? Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '') : mins + ' мин'), price: money(own > 0 ? own : c.rec), on: k === aformSvc,
+    pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
   enterBooking: function(mode) {
     const catalog = niches.map(n => ({id:n.id,label:n.label,services:self.servicesOf(n.id).map(s => {
       const key=n.id+'|'+s.id, calc=self.calc(key);
@@ -3407,12 +3482,14 @@ return {
     clientQ: function (e) { up({ clientQ: e.target.value }); },
     addClient: function () { var f = st.cform; if (!f.name.trim()) { return; } var id = 'c' + st.seq; up({ clients: st.clients.concat([{ id: id, name: f.name.trim(), phone: f.phone.trim(), note: f.note.trim() }]), cform: { name: '', phone: '', note: '' }, seq: st.seq + 1 }); },
     aClient: setField('aform', 'clientId'), aSvc: setField('aform', 'svc'), aDate: setField('aform', 'date'), aTime: setField('aform', 'time'), aPrice: setField('aform', 'price'),
+    aMaster: setField('aform', 'master'),
     addAppt: function () {
       var f = { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }; if (!f.clientId) { up({ aformError: true }); return; }
+      if (salonMode && !aformMaster) { up({ aformError: 'master' }); return; }
       if (!f.svc) return;
       var price = bpcNum(f.price) > 0 ? bpcNum(f.price) : self.calc(f.svc).rec;
-      up({ appts: st.appts.concat([{ id: 'a' + st.seq, clientId: f.clientId, svc: f.svc, date: f.date || st.today, time: f.time || '12:00', price: price, done: false }]), seq: st.seq + 1, day: f.date || st.today, aformError: false,
-        aform: { clientId: '', svc: f.svc, date: f.date, time: f.time, price: '' } });
+      up({ appts: st.appts.concat([{ id: 'a' + st.seq, clientId: f.clientId, svc: f.svc, date: f.date || st.today, time: f.time || '12:00', price: price, done: false, master: salonMode ? aformMaster : undefined }]), seq: st.seq + 1, day: f.date || st.today, aformError: false,
+        aform: { clientId: '', svc: f.svc, date: f.date, time: f.time, price: '', master: aformMaster } });
     }
   }
 };
