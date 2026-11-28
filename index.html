@@ -1167,6 +1167,10 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--bp-text-776a71,#776A71)}
 .bp-slots-applyd button{min-height:38px}
 .bp-slots-applyd button.past{opacity:.35;cursor:default}
+
+.bp-cl-acts{display:inline-flex;gap:6px}
+.bp-cl-ic{width:40px;height:40px;border-radius:50%;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-size:15px;cursor:pointer}
+.bp-cl-ic.del{border-color:var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-f7f1f4,#F7F1F4);font-size:14px}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2355,6 +2359,15 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <span>Последний: <b>{{ cl.last }}</b></span>
 </div>
 <button type="button" @click="cl.book" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid #8E2F56; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-8e2f56,#8E2F56); cursor: pointer">Записать</button>
+<span class="bp-cl-acts"><button type="button" class="bp-cl-ic" :aria-label="'Изменить ' + cl.name" @click="cl.editToggle">✎</button><button type="button" class="bp-cl-ic del" :aria-label="'Удалить ' + cl.name" @click="cl.delAskOn">🗑</button></span>
+</div>
+<div v-if="cl.delAsk" class="bp-cli-delask"><span>Удалить «{{ cl.name }}»{{ cl.visits ? ' и ' + cl.visits + ' записей' : '' }}?</span><button type="button" class="yes" @click="cl.delYes">Да, удалить</button><button type="button" @click="cl.delNo">Нет</button></div>
+<div v-if="cl.editing" class="bp-cli-new bp-cl-edit">
+<div class="bp-cli-new-h"><b>Изменить клиента</b><button type="button" class="bp-cli-back" @click="cl.editToggle">← Назад</button></div>
+<div class="bp-cli-row"><label>Имя<input data-f="first" autocomplete="off" :value="cl.firstName" maxlength="60"></label><label>Фамилия<input data-f="last" autocomplete="off" :value="cl.lastName" maxlength="60"></label></div>
+<label>Телефон<input data-f="phone" type="tel" inputmode="tel" autocomplete="off" :value="cl.rawPhone" maxlength="25"></label>
+<label>Заметка<input data-f="note" autocomplete="off" :value="cl.note" maxlength="300" placeholder="Аллергия, пожелания…"></label>
+<button type="button" class="bp-cli-save" @click="cl.editSave($event)">Сохранить изменения</button>
 </div>
 <template v-if="cl.open">
 <div style="border-top: 1px solid var(--bp-line-f1e4ea,#F1E4EA); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
@@ -3527,6 +3540,12 @@ var clientRows = clients.filter(function (c) { return !q || c.name.toLowerCase()
     last: hist.length ? bpcLabel(hist[0].date) : '—', open: open, noHistory: hist.length === 0,
     history: hist.map(function (a) { return { date: bpcLabel(a.date), service: self.svcOf(a.svc).name, price: money(a.price) }; }),
     toggle: function () { up({ openClient: open ? null : c.id }); },
+    firstName: String(c.name || '').trim().split(/\s+/)[0] || '', lastName: String(c.name || '').trim().split(/\s+/).slice(1).join(' '), rawPhone: c.phone || '',
+    editing: st.clEdit === c.id, delAsk: st.clDel === c.id,
+    editToggle: function () { up({ clEdit: st.clEdit === c.id ? '' : c.id, clDel: '' }); },
+    editSave: function (e) { var box = e.target.closest('.bp-cl-edit'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var name = (val('first') + ' ' + val('last')).trim(); if (!name) { return; } up({ clients: st.clients.map(function (x) { if (x.id !== c.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.name = name; y.phone = val('phone'); y.note = val('note'); return y; }), clEdit: '' }); },
+    delAskOn: function () { up({ clDel: st.clDel === c.id ? '' : c.id, clEdit: '' }); }, delNo: function () { up({ clDel: '' }); },
+    delYes: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); if (f.clientId === c.id) { f.clientId = ''; } up({ clients: st.clients.filter(function (x) { return x.id !== c.id; }), appts: st.appts.filter(function (a) { return a.clientId !== c.id; }), aform: f, clDel: '' }); },
     book: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = c.id; up({ tab: 'appts', aform: f, aformError: false, apptForm: 'appt' }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } };
 });
 
