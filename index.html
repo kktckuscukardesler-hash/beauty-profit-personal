@@ -986,7 +986,21 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-mode-switch:not([data-glide]) button[aria-pressed=true]{background:linear-gradient(135deg,#FFF8EA,#E7C687)}
 @keyframes bpPaneIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
 .bp-mode-pane{animation:bpPaneIn .5s cubic-bezier(.2,.8,.2,1) both}
-.bp-salon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.bp-salon{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:16px;align-items:start}
+@media (max-width:760px){.bp-salon{grid-template-columns:1fr}}
+.bp-salon-staff{padding:16px;gap:8px}
+.bp-salon-staff .bp-salon-h h2{font-size:18px}
+.bp-salon-staff .bp-staff{padding:8px 10px;gap:8px;border-radius:14px}
+.bp-staff-ava{width:30px!important;height:30px!important;font-size:13px;flex:none}
+.bp-staff-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.bp-staff-name b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-staff-name small{font-size:12px;color:var(--bp-text-776a71,#776A71);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-staff-edit{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-size:14px;cursor:pointer}
+.bp-salon-staff .bp-staff-del{width:30px;height:30px;font-size:17px;flex:none}
+.bp-salon-staff .bp-staff-sph button{min-height:30px;padding:3px 10px;font-size:12px}
+.bp-salon-staff .bp-staff-add{flex-wrap:nowrap}
+.bp-salon-staff .bp-staff-add input{min-height:40px;flex:1 1 auto;min-width:0}
+.bp-salon-staff .bp-staff-add button{min-height:40px;width:40px;padding:0;font-size:20px;flex:none}
 .bp-salon-card{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eae3e7,#EAE3E7);box-shadow:0 14px 34px -22px #5E1A3866;position:relative}
 .bp-salon-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;background:linear-gradient(90deg,transparent,#E9D3A6,#C9A46A,#E9D3A6,transparent)}
 .bp-salon-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -2002,22 +2016,21 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </div>
 
 <div v-if="v.salonMode" :key="'salon'" class="bp-salon bp-mode-pane">
-<section class="bp-salon-card" aria-label="Мастера салона">
-<div class="bp-salon-h"><h2>Мастера салона</h2><span>{{ v.staffList.length }}</span></div>
-<p class="bp-salon-hint">Отметьте, в каких направлениях работает каждый мастер.</p>
-<div v-if="!v.staffList.length" class="bp-salon-empty">Пока нет мастеров — добавьте первого ниже.</div>
-<div v-for="m in v.staffList" :key="m.id" class="bp-staff">
-<div class="bp-staff-top"><span class="bp-staff-ava">{{ m.initial }}</span><b>{{ m.name }}</b><button type="button" class="bp-staff-del" :aria-label="'Удалить мастера ' + m.name" @click="m.remove">×</button></div>
-<div class="bp-staff-sph"><button v-for="sp in m.spheres" :key="sp.id" type="button" :aria-pressed="sp.on" @click="sp.toggle">{{ sp.on ? '✓ ' : '' }}{{ sp.label }}</button></div>
-</div>
-<form class="bp-staff-add" @submit.prevent="v.staffAdd"><input :value="v.staffDraft" @input="v.staffSetDraft" placeholder="Имя мастера" maxlength="60" aria-label="Имя мастера"><button type="submit">+ Добавить мастера</button></form>
-</section>
 <section class="bp-salon-card" aria-label="Услуги направления">
 <div class="bp-salon-h"><h2>{{ v.sphereLabel }}</h2><span>{{ v.salonSvc.length }} услуг</span></div>
 <p class="bp-salon-hint" v-if="v.sphereStaff.length">Мастера: {{ v.sphereStaff.join(', ') }}</p>
 <p class="bp-salon-hint warn" v-else>В этом направлении пока нет мастера — отметьте его выше.</p>
 <div v-if="!v.salonSvc.length" class="bp-salon-empty">Нет услуг — добавьте их в «Мои услуги».</div>
 <button v-for="sv in v.salonSvc" :key="sv.key" type="button" class="bp-salon-svc" :class="{on: sv.on}" @click="sv.pick"><span><b>{{ sv.name }}</b><small>{{ sv.time }}</small></span><em>{{ sv.price }}</em></button>
+</section>
+<section class="bp-salon-card bp-salon-staff" aria-label="Мастера салона">
+<div class="bp-salon-h"><h2>Мастера</h2><span>{{ v.staffList.length }}</span></div>
+<div v-if="!v.staffList.length" class="bp-salon-empty">Пока нет мастеров</div>
+<div v-for="m in v.staffList" :key="m.id" class="bp-staff" :class="{open: m.open}">
+<div class="bp-staff-top"><span class="bp-staff-ava">{{ m.initial }}</span><span class="bp-staff-name"><b>{{ m.name }}</b><small>{{ m.summary }}</small></span><button type="button" class="bp-staff-edit" :aria-expanded="m.open ? 'true' : 'false'" :aria-label="'Направления мастера ' + m.name" @click="m.toggleOpen">{{ m.open ? '✓' : '✎' }}</button><button type="button" class="bp-staff-del" :aria-label="'Удалить мастера ' + m.name" @click="m.remove">×</button></div>
+<div v-if="m.open" class="bp-staff-sph"><button v-for="sp in m.spheres" :key="sp.id" type="button" :aria-pressed="sp.on" @click="sp.toggle">{{ sp.on ? '✓ ' : '' }}{{ sp.label }}</button></div>
+</div>
+<form class="bp-staff-add" @submit.prevent="v.staffAdd"><input :value="v.staffDraft" @input="v.staffSetDraft" placeholder="Имя мастера" maxlength="60" aria-label="Имя мастера"><button type="submit" aria-label="Добавить мастера">+</button></form>
 </section>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
@@ -3435,11 +3448,11 @@ return {
   catSearch: function (e) { up({ catQ: e.target.value }); },
   catCustom: function () { var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.concat([{ name: '', unit: 'шт', pack: '', hint: '1', price: '', use: '1' }]); up({ mats: mm, catOpen: false, catPicked: {}, catQ: '' }); },
   salonMode: salonMode, setMode: function (m) { up({ bookMode: m, aformError: false }); },
-  staffList: staff.map(function (m) { return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(),
+  staffList: staff.map(function (m) { var sumL = niches.filter(function (n) { return m.sph && m.sph[n.id]; }).map(function (n) { return n.label; }); return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(), summary: sumL.length ? sumL.join(', ') : 'нажмите ✎ и отметьте направления', open: st.staffOpen === m.id, toggleOpen: function () { up({ staffOpen: st.staffOpen === m.id ? '' : m.id }); },
     remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
     spheres: niches.map(function (n) { var on = !!(m.sph && m.sph[n.id]); return { id: n.id, label: n.label, on: on, toggle: function () { up({ staff: staff.map(function (x) { if (x.id !== m.id) { return x; } var sp = {}; Object.keys(x.sph || {}).forEach(function (k) { sp[k] = x.sph[k]; }); sp[n.id] = !on; return { id: x.id, name: x.name, sph: sp }; }) }); } }; }) }; }),
   staffDraft: st.staffDraft || '', staffSetDraft: function (e) { up({ staffDraft: e.target.value }); },
-  staffAdd: function () { var n = String(st.staffDraft || '').trim(); if (!n) { return; } var sp = {}; sp[active.id] = true; up({ staff: staff.concat([{ id: 'm' + Date.now(), name: n, sph: sp }]), staffDraft: '' }); },
+  staffAdd: function () { var n = String(st.staffDraft || '').trim(); if (!n) { return; } var sp = {}; sp[active.id] = true; var nid = 'm' + Date.now(); up({ staff: staff.concat([{ id: nid, name: n, sph: sp }]), staffDraft: '', staffOpen: nid }); },
   sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master',
   salonSvc: self.servicesOf(active.id).map(function (service) { var k = active.id + '|' + service.id; var c = self.calc(k); var own = bpcNum(st.prices[k]); var mins = Math.round(c.time * 60); return { key: k, name: service.name || 'Без названия', time: (mins >= 60 ? Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '') : mins + ' мин'), price: money(own > 0 ? own : c.rec), on: k === aformSvc,
     pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
