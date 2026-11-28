@@ -936,6 +936,12 @@ setBeautyTheme(initialTheme || (matchMedia('(prefers-color-scheme: dark)').match
 .bp-material-detail ul{list-style:none;padding:0;margin:6px 0}
 .bp-material-detail li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #a66c822e;font-size:14px}
 .bp-material-detail strong{text-align:right;flex-shrink:0}
+</style><style>
+.bp-variant-editor{align-self:center;color:var(--bp-text-8e2f56,#8e2f56)}
+.bp-variant-editor summary{cursor:pointer;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.bp-variant-editor summary::-webkit-details-marker{display:none}
+.bp-variant-editor[open]{flex-basis:100%}
+.bp-variant-editor input{width:min(100%,22rem);padding:10px 12px;border:1px solid;border-radius:12px;font-size:16px}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1723,15 +1729,16 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-for="(it, $index) in g.items">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0; border-top: 1px solid var(--bp-line-f5ebef,#F5EBEF)">
 <template v-if="it.filled">
-<button type="button" aria-pressed="true" title="Пользуюсь — нажмите, чтобы убрать" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 700"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #1C6B30"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span><span>{{ it.name }}</span></button>
+<button type="button" aria-pressed="true" title="Пользуюсь — нажмите, чтобы убрать" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 700"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #1C6B30"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span><span>{{ it.displayName }}</span></button>
 </template>
 <template v-if="it.usedEmpty">
-<button type="button" aria-pressed="true" title="Пользуюсь — нажмите, чтобы убрать" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 700"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #8E2F56"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span><span>{{ it.name }}</span></button>
+<button type="button" aria-pressed="true" title="Пользуюсь — нажмите, чтобы убрать" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 700"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #8E2F56"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span><span>{{ it.displayName }}</span></button>
 </template>
 <template v-if="it.unused">
-<button type="button" aria-pressed="false" title="Нажмите, если пользуетесь" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 600"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--bp-line-c9aab7,#C9AAB7); background: var(--bp-bg-ffffff,#FFFFFF)"></span><span>{{ it.name }}</span></button>
+<button type="button" aria-pressed="false" title="Нажмите, если пользуетесь" @click="it.toggle" style="font-family: Lato, Arial, sans-serif; flex: 1 1 220px; min-height: 44px; display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; color: var(--bp-text-30272d,#30272D); font-weight: 600"><span style="width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--bp-line-c9aab7,#C9AAB7); background: var(--bp-bg-ffffff,#FFFFFF)"></span><span>{{ it.displayName }}</span></button>
 </template>
 <template v-if="it.used">
+<details class="bp-variant-editor"><summary :aria-label="'Подписать материал: ' + it.name" title="Подписать материал"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m4 16-1 5 5-1L20 8l-4-4Z M14 6l4 4"/></svg></summary><input type="text" aria-label="Подпись материала" placeholder="Марка, оттенок или вид" :value="it.variantNote" @input="it.setVariantNote" @keydown.enter.prevent="$event.target.closest('details').open=false"></details>
 <div v-if="it.params.length" class="bp-mat-params"><label v-for="p in it.params" :key="p.id"><span>{{ p.label }}</span><select :value="p.val" @change="p.set"><option value="">— выбрать —</option><option v-for="o in p.opts" :key="o" :value="o">{{ o }}</option></select></label><p v-if="it.paramText" class="bp-mat-param-sum">{{ it.paramText }}</p></div>
 <div class="bp-lc">
 <div class="bp-lc-seg" role="radiogroup" aria-label="Тип материала"><button type="button" role="radio" :aria-checked="!it.wear" :class="{on: !it.wear}" @click="it.wear && it.setWear({target:{checked:false}})">Расходный</button><button type="button" role="radio" :aria-checked="it.wear" :class="{on: it.wear}" @click="!it.wear && it.setWear({target:{checked:true}})">Многоразовый</button></div>
@@ -2714,6 +2721,10 @@ return sv.niche.mats.map(function (m) {
   return { name: m[0], unit: m[1], pack: '', hint: String(m[2]), price: '', use: String(use) };
 }).filter(function (m) { return bpcNum(m.use) > 0; });
 }
+materialDisplayName(name) {
+  var note = this.state.lib?.[(name || '').trim().toLowerCase()]?.variantNote?.trim();
+  return note ? name + ' · ' + note : name;
+}
 eff(m) {
 var k = (m.name || '').trim().toLowerCase();
 var l = k ? (this.state.lib || {})[k] : null;
@@ -2746,7 +2757,7 @@ var materialUsage = mats.map(m => {
   if (pack > 0) matCost += bpcNum(e.price) / pack * quantity;
   var unit = e.unit === 'упаковка' ? 'шт' : e.unit;
   var amount = quantity.toLocaleString('ru-RU', {maximumFractionDigits: 10});
-  return { name: m.name, amount: e.wear ? '1 использование' : (quantity > 0 ? amount + ' ' + (unit || '') : 'Расход не задан') };
+  return { name: this.materialDisplayName(m.name), amount: e.wear ? '1 использование' : (quantity > 0 ? amount + ' ' + (unit || '') : 'Расход не задан') };
 });
 var time = this.state.times[key] != null ? bpcNum(this.state.times[key]) : sv.time;
 var hours = this.autoHours().hours;
@@ -2960,6 +2971,8 @@ var libGroups = libSrc.map(function (g, gi) {
       perClient: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price), us = bpcNum(e.use ?? it[2]); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && pr > 0 && us > 0)) { return ''; } var pc = pr / (pk * mul) * us; return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       unitCostTxt: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price); var u0 = e.unit || unit; var mul = ({ 'кг': 1000, 'л': 1000 })[u0] || 1; var uu = ({ 'кг': 'г', 'л': 'мл' })[u0] || u0; if (!(pk > 0 && pr > 0)) { return ''; } var pc = pr / (pk * mul); return '1 ' + uu + ' = ' + (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       unitCost: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price); if (!(pk > 0 && pr > 0)) { return ''; } var pc = pr / pk; return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
+      displayName: self.materialDisplayName(it[0]), variantNote: e.variantNote || '',
+      setVariantNote: function (ev) { setLib(it[0], 'variantNote', ev.target.value, unit); },
       isPalette: true, isLastPalette: !g[1].some(function (x, i) { return i > g[1].indexOf(it) && bpBase(x[0]) === bpBase(k); }),
       isExtraPalette: /\s\d+$/.test(k) && myList.some(function (x) { return (typeof x === 'string' ? x : x.name).toLowerCase() === k; }),
       addPalette: function () {
@@ -2967,7 +2980,7 @@ var libGroups = libSrc.map(function (g, gi) {
         var n = 2; while (g[1].some(function (x) { return x[0].toLowerCase() === (orig + ' ' + n).toLowerCase(); })) { n++; }
         var nm = orig + ' ' + n;
         var o = {}; Object.keys(st.libCustom || {}).forEach(function (x) { o[x] = st.libCustom[x]; }); o[active.id] = myList.concat([{ name: nm, cat: g[0], unit: unit }]);
-        var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var base = lb[k] || {}; var nx = {}; Object.keys(base).forEach(function (x) { if (x !== 'stock' && x !== 'len') { nx[x] = base[x]; } }); nx.on = true; nx.unit = base.unit || unit;
+        var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var base = lb[k] || {}; var nx = {}; Object.keys(base).forEach(function (x) { if (x !== 'stock' && x !== 'len' && x !== 'variantNote') { nx[x] = base[x]; } }); nx.on = true; nx.unit = base.unit || unit;
         lb[nm.toLowerCase()] = nx;
         up({ libCustom: o, lib: lb });
       },
@@ -2976,7 +2989,7 @@ var libGroups = libSrc.map(function (g, gi) {
         var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { if (x !== k) { lb[x] = st.lib[x]; } });
         up({ libCustom: o, lib: lb });
       },
-      show: !lq || k.indexOf(lq) >= 0,
+      show: !lq || self.materialDisplayName(it[0]).toLowerCase().indexOf(lq) >= 0,
       onPack: function (ev) { setLib(it[0], 'pack', ev.target.value, unit); },
       onPrice: function (ev) { setLib(it[0], 'price', ev.target.value, unit); },
       onUnit: function (ev) { setLib(it[0], 'unit', ev.target.value, unit); },
@@ -3032,17 +3045,17 @@ var cq = (st.catQ || '').toLowerCase();
 var cp = st.catPicked || {};
 var catCount = Object.keys(cp).filter(function (k) { return cp[k]; }).length;
 var catGroups = catSrc.map(function (g) {
-  var items = g[1].filter(function (it) { return !cq || it[0].toLowerCase().indexOf(cq) >= 0; }).map(function (it) {
+  var items = g[1].filter(function (it) { return !cq || self.materialDisplayName(it[0]).toLowerCase().indexOf(cq) >= 0; }).map(function (it) {
     var has = !!have[it[0].toLowerCase()]; var on = !has && !!cp[it[0]];
-    return { name: it[0], has: has, on: on, off: !has && !on, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } };
+    return { name: self.materialDisplayName(it[0]), has: has, on: on, off: !has && !on, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } };
   });
   return { title: g[0], items: items, show: items.length > 0 };
 });
-if (myList.length) { catSrc = [['Мои материалы', myList.map(function (n) { return typeof n === 'string' ? [n, 'шт', 1, 1] : [n.name, n.unit || 'шт', 1, 1]; })]].concat(catSrc); catGroups = catSrc.map(function (g) { var items = g[1].filter(function (it) { return !cq || it[0].toLowerCase().indexOf(cq) >= 0; }).map(function (it) { var has = !!have[it[0].toLowerCase()]; var on = !has && !!cp[it[0]]; return { name: it[0], has: has, on: on, off: !has && !on, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } }; }); return { title: g[0], items: items, show: items.length > 0 }; }); }
+if (myList.length) { catSrc = [['Мои материалы', myList.map(function (n) { return typeof n === 'string' ? [n, 'шт', 1, 1] : [n.name, n.unit || 'шт', 1, 1]; })]].concat(catSrc); catGroups = catSrc.map(function (g) { var items = g[1].filter(function (it) { return !cq || self.materialDisplayName(it[0]).toLowerCase().indexOf(cq) >= 0; }).map(function (it) { var has = !!have[it[0].toLowerCase()]; var on = !has && !!cp[it[0]]; return { name: self.materialDisplayName(it[0]), has: has, on: on, off: !has && !on, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } }; }); return { title: g[0], items: items, show: items.length > 0 }; }); }
 var bpLibOn = st.lib || {};
 catSrc = libSrc.map(function (g) { return [g[0], g[1].filter(function (it) { return (bpLibOn[it[0].toLowerCase()] || {}).on; })]; }).filter(function (g) { return g[1].length > 0; });
 var catMineEmpty = catSrc.length === 0;
-catGroups = catSrc.map(function (g) { var items = g[1].filter(function (it) { return !cq || it[0].toLowerCase().indexOf(cq) >= 0; }).map(function (it) { var has = !!have[it[0].toLowerCase()]; var on = !has && !!cp[it[0]]; return { name: it[0], has: has, on: on, off: !has && !on, unhave: function () { var lk = it[0].toLowerCase(); var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.filter(function (m) { return (m.name || '').toLowerCase() !== lk; }); up({ mats: mm }); }, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } }; }); var cgo = st.catGOpen || {}; var gOpen = !!cq || !!cgo[g[0]]; var gPicked = items.filter(function (x) { return x.on; }).length; var gHas = items.filter(function (x) { return x.has; }).length;
+catGroups = catSrc.map(function (g) { var items = g[1].filter(function (it) { return !cq || self.materialDisplayName(it[0]).toLowerCase().indexOf(cq) >= 0; }).map(function (it) { var has = !!have[it[0].toLowerCase()]; var on = !has && !!cp[it[0]]; return { name: self.materialDisplayName(it[0]), has: has, on: on, off: !has && !on, unhave: function () { var lk = it[0].toLowerCase(); var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.filter(function (m) { return (m.name || '').toLowerCase() !== lk; }); up({ mats: mm }); }, pick: function () { var n = {}; Object.keys(cp).forEach(function (k) { n[k] = cp[k]; }); n[it[0]] = !cp[it[0]]; up({ catPicked: n }); } }; }); var cgo = st.catGOpen || {}; var gOpen = !!cq || !!cgo[g[0]]; var gPicked = items.filter(function (x) { return x.on; }).length; var gHas = items.filter(function (x) { return x.has; }).length;
   return { title: g[0], items: items, show: items.length > 0, open: gOpen, info: (gPicked ? 'выбрано ' + gPicked : '') + (gPicked && gHas ? ' · ' : '') + (gHas ? 'уже в услуге ' + gHas : '') || (items.length + ' шт.'), toggle: function () { var o = {}; Object.keys(cgo).forEach(function (k) { o[k] = cgo[k]; }); o[g[0]] = !cgo[g[0]]; up({ catGOpen: o }); } }; });
 var catAll = []; catSrc.forEach(function (g) { g[1].forEach(function (it) { catAll.push(it); }); });
 var catAdd = function () {
