@@ -1150,6 +1150,17 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-slots-applyd button{display:flex;flex-direction:column;align-items:center;padding:5px 0;border-radius:10px;border:1px solid var(--bp-line-eae3e7,#EAE3E7);background:#fff;font-weight:800;font-size:14px;cursor:pointer;color:inherit;font-family:inherit}
 .bp-slots-applyd button small{font-size:10.5px;font-weight:600;color:var(--bp-text-776a71,#776A71)}
 .bp-slots-applyd button.on{background:#8E2F56;border-color:#8E2F56;color:#fff}.bp-slots-applyd button.on small{color:#F3DDB2}
+
+.bp-am-sum{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px}
+.bp-am-sum>div{display:flex;flex-direction:column;gap:1px;padding:8px 10px;border-radius:12px;background:var(--bp-bg-ffffff,#fff);border:1px solid #EFE2CF}
+.bp-am-sum small{font-size:11px;font-weight:800;color:var(--bp-text-776a71,#776A71);text-transform:uppercase;letter-spacing:.04em}
+.bp-am-sum b{font-size:18px}
+.bp-am-sum em{font-style:normal;font-size:11px;color:#6E5320}
+.bp-am-sum>div:last-child{background:#EAF6EC;border-color:#A9D7B4;color:#1C6B30}
+.bp-am-sum>div.loss{background:#FDF1EF;border-color:#E7B4B0;color:#9B2C20}
+.bp-am-st{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-size:18px;font-weight:800;line-height:1;cursor:pointer}
+.bp-am-q input{width:64px!important;text-align:center!important}
+@media (max-width:420px){.bp-am-sum{grid-template-columns:1fr 1fr}.bp-am-sum>div:nth-child(2){grid-column:1/-1;order:3}}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2299,9 +2310,10 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-am-btn" :aria-expanded="a.matOpen ? 'true' : 'false'" @click="a.matToggle">Материалы · {{ a.matCount }}<template v-if="a.matEdited"> ✓</template><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :style="{transform: a.matOpen ? 'rotate(180deg)' : 'none', transition: 'transform .3s', marginLeft: '6px', verticalAlign: '-2px'}"><path d="M6 9l6 6 6-6"></path></svg></button>
 <div v-if="a.matOpen" class="bp-am">
 <div class="bp-am-h"><span class="bp-am-ht"><b>Материалы для этого клиента</b><button type="button" class="bp-am-close" aria-label="Свернуть материалы" @click="a.matToggle">×</button></span><small>{{ a.done ? 'Склад пересчитается по этим количествам' : 'Отметьте запись выполненной — материалы спишутся со склада' }}</small></div>
-<div v-for="m in a.matRows" :key="m.name" class="bp-am-row"><span class="bp-am-n">{{ m.name }}</span><span class="bp-am-q"><input type="number" inputmode="decimal" min="0" step="any" :value="m.use" @change="m.setUse" :aria-label="'Сколько ушло: ' + m.name"><em>{{ m.unit }}</em></span><span class="bp-am-c">{{ m.cost }}</span><button type="button" class="bp-am-x" :aria-label="'Убрать ' + m.name" @click="m.remove">×</button></div>
+<div class="bp-am-sum"><div><small>Цена</small><b>{{ a.apPrice }}</b></div><div><small>Себестоимость</small><b>{{ a.apCost }}</b><em>время {{ a.apTime }} + материалы {{ a.apMats }}</em></div><div :class="{loss: a.apLoss}"><small>Прибыль</small><b>{{ a.apProfit }}</b></div></div>
+<div v-for="m in a.matRows" :key="m.name" class="bp-am-row"><span class="bp-am-n">{{ m.name }}</span><span class="bp-am-q"><button type="button" class="bp-am-st" :aria-label="'Меньше: ' + m.name" @click="m.minus">−</button><input type="number" inputmode="decimal" min="0" step="any" :value="m.use" @change="m.setUse" :aria-label="'Сколько ушло: ' + m.name"><button type="button" class="bp-am-st" :aria-label="'Ещё ' + m.stepLabel + ' ' + m.unit + ': ' + m.name" @click="m.plus">+</button><em>{{ m.unit }}</em></span><span class="bp-am-c">{{ m.cost }}</span><button type="button" class="bp-am-x" :aria-label="'Убрать ' + m.name" @click="m.remove">×</button></div>
 <p v-if="!a.matRows.length" class="bp-am-empty">Материалов нет — добавьте ниже</p>
-<select v-if="a.matAddOpts.length" class="bp-am-add" @change="a.matAdd"><option value="">+ Добавить материал ({{ v.sphereLabel }})</option><optgroup v-if="a.matAddMine.length" label="★ Мои материалы"><option v-for="o in a.matAddMine" :key="'m' + o.name" :value="o.name">{{ o.name }}</option></optgroup><optgroup v-for="g in a.matAddGroups" :key="g.title" :label="g.title"><option v-for="o in g.items" :key="o.name" :value="o.name">{{ o.name }}</option></optgroup></select>
+<select v-if="a.matAddOpts.length" class="bp-am-add" @change="a.matAdd"><option value="">+ Добавить дополнительный материал</option><optgroup v-if="a.matAddMine.length" label="★ Мои материалы"><option v-for="o in a.matAddMine" :key="'m' + o.name" :value="o.name">{{ o.name }}</option></optgroup><optgroup v-for="g in a.matAddGroups" :key="g.title" :label="g.title"><option v-for="o in g.items" :key="o.name" :value="o.name">{{ o.name }}</option></optgroup></select>
 <div class="bp-am-f"><span>Материалы на эту процедуру: <b>{{ a.matTotal }}</b></span><button v-if="a.matEdited" type="button" @click="a.matReset">Вернуть как в услуге</button></div>
 <button type="button" class="bp-am-done" @click="a.matToggle">Готово — свернуть</button>
 </div>
@@ -3520,18 +3532,21 @@ for (var i = 0; i < 7; i++) {
   })(bpcKey(bpcAdd(bpcParse(st.today), i)));
 }
 var dayAppts = sphereAppointments.filter(function (a) { return a.date === st.day; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).map(function (a) {
-  var curM = (a.mats || self.matsFor(a.svc)).map(function (m) { return { name: m.name, unit: m.unit, use: String(m.use) }; });
+  var curM = (a.mats || self.matsFor(a.svc)).map(function (m) { return { name: m.name, unit: m.unit, use: String(m.use), base: m.base }; });
   var saveM = function (nm) { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); if (a.done) { deduct(a.svc, -1, lb, curM); deduct(a.svc, 1, lb, nm); } up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.mats = nm; return y; }) }); };
   var mCost = 0;
   var mRows = curM.map(function (m, i) { var e = (st.lib || {})[(m.name || '').trim().toLowerCase()] || {}; var pk = bpcNum(e.pack), pr = bpcNum(e.price); var c = pk > 0 && pr > 0 ? pr / pk * bpcNum(m.use) : 0; mCost += c;
-    return { name: m.name, unit: m.unit || 'шт', use: m.use, cost: c > 0 ? money(c) : '—',
+    var defM = self.matsFor(a.svc).filter(function (x) { return (x.name || '').toLowerCase() === (m.name || '').toLowerCase(); })[0]; var stp = bpcNum(defM ? defM.use : 0) || bpcNum(m.base) || (bpcNum(m.use) > 0 && bpcNum(m.use) < 1 ? bpcNum(m.use) : 1);
+    var stepTo = function (dir) { var nv = Math.max(0, Math.round((bpcNum(m.use) + dir * stp) * 1000) / 1000); var nm = curM.map(function (x, j) { return j === i ? { name: x.name, unit: x.unit, use: String(nv), base: x.base } : x; }); saveM(nm); };
+    return { name: m.name, unit: m.unit || 'шт', use: m.use, cost: c > 0 ? money(c) : '—', plus: function () { stepTo(1); }, minus: function () { stepTo(-1); }, stepLabel: String(stp).replace('.', ','),
       setUse: function (ev) { var nm = curM.map(function (x, j) { return j === i ? { name: x.name, unit: x.unit, use: String(ev.target.value) } : x; }); saveM(nm); },
       remove: function () { saveM(curM.filter(function (x, j) { return j !== i; })); } }; });
   var have = {}; curM.forEach(function (m) { have[(m.name || '').toLowerCase()] = 1; });
   var addOpts = [], addGroups = []; libSrc.forEach(function (g) { var items = []; g[1].forEach(function (it) { var lk = it[0].toLowerCase(); if (!have[lk]) { var o = { name: it[0], unit: it[1], use: it[2], mine: !!(st.lib[lk] || {}).on }; addOpts.push(o); items.push(o); } }); if (items.length) { addGroups.push({ title: g[0], items: items }); } });
   var mOpen = st.apptMatOpen === a.id;
-  return { id: a.id, matOpen: mOpen, matToggle: function () { up({ apptMatOpen: mOpen ? '' : a.id }); }, matRows: mRows, matTotal: money(mCost), matCount: curM.length, matEdited: !!a.mats,
-    matAddOpts: addOpts, matAddGroups: addGroups, matAddMine: addOpts.filter(function (o) { return o.mine; }), matAdd: function (ev) { var o = addOpts.filter(function (x) { return x.name === ev.target.value; })[0]; ev.target.value = ''; if (!o) { return; } saveM(curM.concat([{ name: o.name, unit: o.unit, use: String(o.use || 1) }])); },
+  var aCalc = self.calc(a.svc); var timeCost = Math.max(0, aCalc.cost - aCalc.mats); var apCost = timeCost + mCost; var apProfit = bpcNum(a.price) - apCost;
+  return { id: a.id, apPrice: money(bpcNum(a.price)), apTime: money(timeCost), apMats: money(mCost), apCost: money(apCost), apProfit: money(apProfit), apLoss: apProfit < 0, matOpen: mOpen, matToggle: function () { up({ apptMatOpen: mOpen ? '' : a.id }); }, matRows: mRows, matTotal: money(mCost), matCount: curM.length, matEdited: !!a.mats,
+    matAddOpts: addOpts, matAddGroups: addGroups, matAddMine: addOpts.filter(function (o) { return o.mine; }), matAdd: function (ev) { var o = addOpts.filter(function (x) { return x.name === ev.target.value; })[0]; ev.target.value = ''; if (!o) { return; } saveM(curM.concat([{ name: o.name, unit: o.unit, use: String(o.use || 1), base: String(o.use || 1) }])); },
     matReset: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var def = self.matsFor(a.svc); if (a.done) { deduct(a.svc, -1, lb, curM); deduct(a.svc, 1, lb, def); } up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { if (k !== 'mats') { y[k] = x[k]; } }); return y; }) }); },
     time: a.time, client: nameOf(a.clientId), service: self.svcOf(a.svc).name, price: money(a.price), done: a.done, notDone: !a.done,
     toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb, a.mats); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
