@@ -1100,6 +1100,18 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-online-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .bp-online-steps div{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--bp-bg-f7f1f4,#F9F3F6);font-size:14px}
 .bp-online-steps b{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56)}
+
+.bp-ap-price{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bp-ap-own,.bp-ap-cost{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px}
+.bp-ap-own{background:linear-gradient(160deg,#FBEFF4,#F4DCE7);border:1px solid #E5BDD0;font-size:12px;font-weight:800;color:#6B1F40}
+.bp-ap-in{display:flex;align-items:center;gap:6px}
+.bp-ap-in input{flex:1;min-width:0;-moz-appearance:textfield;min-height:42px;border-radius:10px;border:1px solid #E5BDD0;padding:0 10px;font-size:20px;font-weight:800;color:#6B1F40;background:#fff}
+.bp-ap-in input::-webkit-inner-spin-button,.bp-ap-in input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bp-ap-in em{font-style:normal;font-size:14px}
+.bp-ap-own small,.bp-ap-cost small{font-size:11.5px;font-weight:600;opacity:.8}
+.bp-ap-cost{background:linear-gradient(90deg,#FBF3E4,#FFF9EF);border:1px solid #EBD9B6;color:#6E5320;font-size:12px;font-weight:800}
+.bp-ap-cost b{font-size:22px;line-height:42px}
+.bp-ap-warn{margin:0;padding:8px 12px;border-radius:10px;background:#FDF1EF;color:#9B2C20;font-size:13px;font-weight:700}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2183,10 +2195,11 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <input type="time" :value="v.aform.time" @input="v.on.aTime" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px; width: 100%; box-sizing: border-box">
 </label>
 </div>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Цена
-<input type="number" inputmode="decimal" :placeholder="v.aformRec" :value="v.aform.price" @input="v.on.aPrice" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 12px; font-size: 15px">
-<span style="font-size: 12px; font-weight: 500; color: var(--bp-text-776a71,#776A71)">Пусто — подставится рекомендуемая цена из калькулятора</span>
-</label>
+<div class="bp-ap-price">
+<label class="bp-ap-own"><span>Цена для клиента</span><span class="bp-ap-in"><input type="number" inputmode="decimal" :placeholder="v.aformRec" :value="v.aformPriceShown" @input="v.on.aPrice"><em>{{ v.set.cur }}</em></span><small>{{ v.aformOwnSet ? 'Ваша цена из «Моих услуг»' : 'Цена не указана — впишите' }}</small></label>
+<div class="bp-ap-cost"><span>Себестоимость услуги</span><b>{{ v.aformCost }}</b><small>{{ v.aformCostNote }}</small></div>
+</div>
+<p v-if="v.aformLoss" class="bp-ap-warn">Цена ниже себестоимости — эта запись будет в минус</p>
 <div v-if="v.aformMasterErr" style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите мастера. Если списка нет — добавьте мастера и отметьте у него «{{ v.sphereLabel }}».</div>
 <template v-if="v.aformError &amp;&amp; !v.aformMasterErr"><div style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите клиента — или сначала добавьте его во вкладке «Клиенты»</div></template>
 <p v-if="!v.svcOptions.length">Добавьте услугу для этого вида деятельности в разделе «Мои услуги».</p>
@@ -3470,6 +3483,10 @@ var svcOptions = [];
 self.servicesOf(active.id).forEach(function (service) { svcOptions.push({ key: active.id + '|' + service.id, label: service.name || 'Без названия' }); });
 var aformSvc = svcOptions.filter(function (o) { return o.key === st.aform.svc; }).length ? st.aform.svc : (svcOptions[0] ? svcOptions[0].key : '');
 var aformRec = aformSvc ? this.calc(aformSvc).rec : 0;
+var aformCalc = aformSvc ? this.calc(aformSvc) : null;
+var aformOwn = aformSvc ? bpcNum(st.prices[aformSvc]) : 0;
+var aformPriceShown = String(st.aform.price || '') !== '' ? st.aform.price : (aformOwn > 0 ? String(aformOwn) : '');
+var aformPriceNum = bpcNum(aformPriceShown) > 0 ? bpcNum(aformPriceShown) : aformRec;
 
 var periodDays = { day: 1, week: 7, month: 30 };
 var from = bpcKey(bpcAdd(bpcParse(st.today), -(periodDays[st.period] - 1)));
@@ -3653,7 +3670,7 @@ return {
     profit: mp > 0 ? money(profit) : '—', perHour: mp > 0 && r.time > 0 ? money(profit / r.time) : '—', status: status, statusBg: sBg, statusColor: sCol },
   cform: st.cform, clientQ: st.clientQ, clientRows: clientRows, clientCount: clients.length,
   week: week, dayTitle: st.day === st.today ? 'Сегодня' : bpcLabel(st.day), dayAppts: dayAppts, noDayAppts: dayAppts.length === 0,
-  aform: { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }, aformRec: aformRec > 0 ? String(aformRec) : '0', aformError: st.aformError,
+  aform: { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }, aformRec: aformRec > 0 ? String(aformRec) : '0', aformPriceShown: aformPriceShown, aformOwnSet: aformOwn > 0, aformCost: aformCalc ? money(aformCalc.cost) : '—', aformCostNote: aformCalc ? (aformCalc.mats > 0 ? 'время + материалы' : 'пока только время — добавьте материалы') : '', aformLoss: !!(aformCalc && aformPriceNum > 0 && aformPriceNum < aformCalc.cost), aformError: st.aformError,
   clientOptions: clients.map(function (c) { return { id: c.id, name: c.name }; }), svcOptions: svcOptions,
   periods: periods, inc: { total: money(total), profit: money(prof), count: inPeriod.length, avg: money(inPeriod.length ? total / inPeriod.length : 0), bars: bars, empty: bars.length === 0 },
   sharpList: sharpList, hasSharp: sharpList.length > 0, lowList: lowList, hasLow: lowList.length > 0, noLow: lowList.length === 0, lowCount: lowList.length, toRemind: function () { up({ tab: 'remind', libShow: false }); },
@@ -3676,13 +3693,13 @@ return {
     cName: setField('cform', 'name'), cPhone: setField('cform', 'phone'), cNote: setField('cform', 'note'),
     clientQ: function (e) { up({ clientQ: e.target.value }); },
     addClient: function () { var f = st.cform; if (!f.name.trim()) { return; } var id = 'c' + st.seq; up({ clients: st.clients.concat([{ id: id, name: f.name.trim(), phone: f.phone.trim(), note: f.note.trim() }]), cform: { name: '', phone: '', note: '' }, seq: st.seq + 1 }); },
-    aClient: setField('aform', 'clientId'), aSvc: setField('aform', 'svc'), aDate: setField('aform', 'date'), aTime: setField('aform', 'time'), aPrice: setField('aform', 'price'),
+    aClient: setField('aform', 'clientId'), aSvc: function (e) { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.svc = e.target.value; f.price = ''; up({ aform: f }); }, aDate: setField('aform', 'date'), aTime: setField('aform', 'time'), aPrice: setField('aform', 'price'),
     aMaster: setField('aform', 'master'),
     addAppt: function () {
       var f = { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }; if (!f.clientId) { up({ aformError: true }); return; }
       if (salonMode && !aformMaster) { up({ aformError: 'master' }); return; }
       if (!f.svc) return;
-      var price = bpcNum(f.price) > 0 ? bpcNum(f.price) : self.calc(f.svc).rec;
+      var ownP = bpcNum(st.prices[f.svc]); var price = bpcNum(f.price) > 0 ? bpcNum(f.price) : (ownP > 0 ? ownP : self.calc(f.svc).rec);
       up({ appts: st.appts.concat([{ id: 'a' + st.seq, clientId: f.clientId, svc: f.svc, date: f.date || st.today, time: f.time || '12:00', price: price, done: false, master: salonMode ? aformMaster : undefined }]), seq: st.seq + 1, day: f.date || st.today, aformError: false,
         aform: { clientId: '', svc: f.svc, date: f.date, time: f.time, price: '', master: aformMaster } });
     }
