@@ -1000,7 +1000,7 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-salon-staff .bp-staff-sph button{min-height:30px;padding:3px 10px;font-size:12px}
 .bp-salon-staff .bp-staff-add{flex-wrap:nowrap}
 .bp-salon-staff .bp-staff-add input{min-height:40px;flex:1 1 auto;min-width:0}
-.bp-salon-staff .bp-staff-add button{min-height:40px;width:40px;padding:0;font-size:20px;flex:none}
+.bp-salon-staff .bp-staff-add button{min-height:40px;padding:0 14px;font-size:14px;flex:none;white-space:nowrap}
 .bp-salon-card{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:22px;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eae3e7,#EAE3E7);box-shadow:0 14px 34px -22px #5E1A3866;position:relative}
 .bp-salon-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:2px;background:linear-gradient(90deg,transparent,#E9D3A6,#C9A46A,#E9D3A6,transparent)}
 .bp-salon-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -2030,7 +2030,8 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-staff-top"><span class="bp-staff-ava">{{ m.initial }}</span><span class="bp-staff-name"><b>{{ m.name }}</b><small>{{ m.summary }}</small></span><button type="button" class="bp-staff-edit" :aria-expanded="m.open ? 'true' : 'false'" :aria-label="'Направления мастера ' + m.name" @click="m.toggleOpen">{{ m.open ? '✓' : '✎' }}</button><button type="button" class="bp-staff-del" :aria-label="'Удалить мастера ' + m.name" @click="m.remove">×</button></div>
 <div v-if="m.open" class="bp-staff-sph"><button v-for="sp in m.spheres" :key="sp.id" type="button" :aria-pressed="sp.on" @click="sp.toggle">{{ sp.on ? '✓ ' : '' }}{{ sp.label }}</button></div>
 </div>
-<form class="bp-staff-add" @submit.prevent="v.staffAdd"><input :value="v.staffDraft" @input="v.staffSetDraft" placeholder="Имя мастера" maxlength="60" aria-label="Имя мастера"><button type="submit" aria-label="Добавить мастера">+</button></form>
+<form class="bp-staff-add" @submit.prevent="v.staffAdd($event)"><input name="staffName" placeholder="Имя мастера" maxlength="60" aria-label="Имя мастера" autocomplete="off" enterkeyhint="done"><button type="submit">+ Добавить</button></form>
+<p v-if="v.staffErr" class="bp-salon-hint warn" role="alert">Впишите имя мастера</p>
 </section>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
@@ -3452,7 +3453,8 @@ return {
     remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
     spheres: niches.map(function (n) { var on = !!(m.sph && m.sph[n.id]); return { id: n.id, label: n.label, on: on, toggle: function () { up({ staff: staff.map(function (x) { if (x.id !== m.id) { return x; } var sp = {}; Object.keys(x.sph || {}).forEach(function (k) { sp[k] = x.sph[k]; }); sp[n.id] = !on; return { id: x.id, name: x.name, sph: sp }; }) }); } }; }) }; }),
   staffDraft: st.staffDraft || '', staffSetDraft: function (e) { up({ staffDraft: e.target.value }); },
-  staffAdd: function () { var n = String(st.staffDraft || '').trim(); if (!n) { return; } var sp = {}; sp[active.id] = true; var nid = 'm' + Date.now(); up({ staff: staff.concat([{ id: nid, name: n, sph: sp }]), staffDraft: '', staffOpen: nid }); },
+  staffErr: !!st.staffErr,
+  staffAdd: function (e) { var form = e && e.target && e.target.closest ? e.target.closest('form') : null; var inp = form ? form.querySelector('input') : null; var n = String(inp ? inp.value : (st.staffDraft || '')).trim(); if (!n) { up({ staffErr: true }); if (inp) { inp.focus(); } return; } if (inp) { inp.value = ''; if (inp.blur) { inp.blur(); } } var sp = {}; sp[active.id] = true; var nid = 'm' + Date.now(); up({ staff: staff.concat([{ id: nid, name: n, sph: sp }]), staffDraft: '', staffErr: false, staffOpen: nid }); },
   sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master',
   salonSvc: self.servicesOf(active.id).map(function (service) { var k = active.id + '|' + service.id; var c = self.calc(k); var own = bpcNum(st.prices[k]); var mins = Math.round(c.time * 60); return { key: k, name: service.name || 'Без названия', time: (mins >= 60 ? Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '') : mins + ' мин'), price: money(own > 0 ? own : c.rec), on: k === aformSvc,
     pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
