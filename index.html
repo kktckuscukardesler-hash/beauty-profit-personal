@@ -820,7 +820,7 @@ section.bp-signup .bp-client-intro h1{text-align:center;margin:18px 0 10px}
 .bpc-cabinet .bp-service-filters[data-glide] button[aria-pressed=true]::after{display:none}
 @media(prefers-reduced-motion:reduce){.bp-selection-glide{transition:none!important}}
 .bp-manage-service{display:flex;flex-direction:column;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eadde4,#eadde4);border-radius:18px;min-width:0}
-.bp-manage-service>button{flex:1;border:0!important}.bp-service-actions{display:flex;justify-content:space-between;gap:8px;padding:3px 14px 10px}.bp-service-actions>button{border:0;background:transparent;color:var(--bp-text-792b50,#792b50);font:600 13px/1.2 Lato,Arial,sans-serif;min-height:40px;cursor:pointer}
+.bp-manage-service>:is(button,div:first-child){flex:1;border:0!important}.bp-service-actions{display:flex;justify-content:space-between;gap:8px;padding:3px 14px 10px}.bp-service-actions>button{border:0;background:transparent;color:var(--bp-text-792b50,#792b50);font:600 13px/1.2 Lato,Arial,sans-serif;min-height:40px;cursor:pointer}
 
 /* ===== Luxe theme: plum & champagne ===== */
 .bpc-cabinet{--lx-plum:#5E1A38;--lx-plum2:#8E2F56;--lx-rose:#C0668E;--lx-gold:#C9A46A;--lx-gold2:#E9D3A6;--lx-ink:#2B1D24;--lx-line:#EBDDD3;
@@ -847,7 +847,7 @@ section.bp-signup .bp-client-intro h1{text-align:center;margin:18px 0 10px}
 .bpc-cabinet main input:not([type=checkbox]):not([type=radio]),.bpc-cabinet main select{border-color:var(--bp-line-e6d6cc,#E6D6CC)!important;background:var(--bp-bg-fffdfb,#FFFDFB)!important;transition:border-color .15s,box-shadow .15s}
 .bpc-cabinet main input:focus,.bpc-cabinet main select:focus{outline:none;border-color:var(--lx-gold)!important;box-shadow:0 0 0 3px #E9D3A655!important}
 /* service cards */
-.bpc-cabinet .bp-calc-svc,.bpc-cabinet .bp-manage-service>button{background:linear-gradient(165deg,var(--bp-bg-ffffff,#FFFFFF) 0%,var(--bp-bg-fff8fa,#FFF8FA) 70%,var(--bp-bg-fcf3ea,#FCF3EA) 100%)!important;border:1px solid var(--lx-line)!important;box-shadow:0 14px 34px -18px #5E1A3866,0 2px 6px #5E1A380d!important;transition:transform .2s ease,box-shadow .2s ease}
+.bpc-cabinet .bp-calc-svc,.bpc-cabinet .bp-manage-service>:is(button,div:first-child){background:linear-gradient(165deg,var(--bp-bg-ffffff,#FFFFFF) 0%,var(--bp-bg-fff8fa,#FFF8FA) 70%,var(--bp-bg-fcf3ea,#FCF3EA) 100%)!important;border:1px solid var(--lx-line)!important;box-shadow:0 14px 34px -18px #5E1A3866,0 2px 6px #5E1A380d!important;transition:transform .2s ease,box-shadow .2s ease}
 .bpc-cabinet .bp-calc-svc:hover,.bpc-cabinet .bp-manage-service>button:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px #5E1A3880!important}
 .bpc-cabinet .bp-calc-svc.on{border:1.5px solid var(--lx-gold)!important;background:linear-gradient(165deg,var(--bp-bg-fffdf8,#FFFDF8),var(--bp-bg-fbf0f4,#FBF0F4))!important;box-shadow:0 0 0 3px #E9D3A666,0 18px 40px -18px #5E1A3880!important}
 .bp-calc-svc-wrap{border-radius:18px;box-shadow:0 14px 34px -22px #5E1A3866}
@@ -924,7 +924,19 @@ function setBeautyTheme(theme){
 let initialTheme;try{initialTheme=localStorage.getItem('bp-display-theme')}catch{}
 setBeautyTheme(initialTheme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 </script><style>.bp-reserve-check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.bp-reserve-check input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#983f68}</style>
-</head>
+<style>
+.bp-service-hit{color:inherit;font:inherit;text-align:left;padding:0;border:0;background:none;cursor:pointer}
+.bp-service-hit::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.bp-material-detail{position:relative;width:100%;text-align:left}
+.bp-material-detail summary{cursor:pointer;list-style:none;align-items:center}
+.bp-material-detail summary::-webkit-details-marker{display:none}
+.bp-material-detail summary b{margin-left:auto}
+.bp-material-detail summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px 8px}
+.bp-material-detail[open] summary::after{transform:rotate(225deg)}
+.bp-material-detail ul{list-style:none;padding:0;margin:6px 0}
+.bp-material-detail li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #a66c822e;font-size:14px}
+.bp-material-detail strong{text-align:right;flex-shrink:0}
+</style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
 <script>
@@ -1819,14 +1831,14 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" @click="v.pick.show" style="align-self:flex-start; font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 48px; padding: 10px 22px; border-radius: 999px; border: none; background: #8E2F56; color: #FFFFFF; cursor: pointer; box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">+ Добавить услугу</button>
 <div v-if="v.svcCards.length" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px">
 <article class="bp-manage-service" v-for="sc in v.svcCards" :key="sc.id">
-<button type="button" @click="sc.open" style="font-family: Lato, Arial, sans-serif; text-align: left; cursor: pointer; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--bp-text-30272d,#30272D); box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">
-<span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%"><span class="bp-svc-title">{{ sc.name }}</span><span class="bp-svc-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ sc.time }}</span></span>
+<div style="position:relative;font-family: Lato, Arial, sans-serif; text-align: left; cursor: pointer; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--bp-text-30272d,#30272D); box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">
+<span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%"><button type="button" class="bp-svc-title bp-service-hit" @click="sc.open">{{ sc.name }}</button><span class="bp-svc-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ sc.time }}</span></span>
 <span v-if="!sc.ready" class="bp-card-sub">Ваше время стоит <b>{{ sc.tOver }}</b></span>
-<span v-if="sc.ready" class="bp-card-mc"><span>Расходники на 1 клиента</span><b>{{ sc.matCost }}</b></span>
+<details v-if="sc.ready || sc.matCount" class="bp-material-detail"><summary class="bp-card-mc"><span>Расходники на 1 клиента</span><b>{{ sc.matCost }}</b></summary><ul><li v-for="(item, index) in sc.materialUsage" :key="index"><span>{{ item.name }}</span><strong>{{ item.amount }}</strong></li></ul></details>
 <span v-if="sc.ready" class="bp-card-sub">Себестоимость <b>{{ sc.cost }}</b> · минимум <b>{{ sc.min }}</b></span>
 <span class="bp-pp"><span class="bp-svc-price"><small>Ваша цена</small><b>{{ sc.price }}</b></span><span class="bp-rec-price"><small>Рекомендуемая</small><b>{{ sc.ready ? sc.rec : sc.tRec }}</b></span></span>
 <span class="bp-card-st" :style="`background: ${sc.sBg}; color: ${sc.sCol}`">{{ sc.status }}</span>
-</button>
+</div>
 <bp-service-actions :service="sc"></bp-service-actions>
 </article>
 </div>
@@ -1874,15 +1886,15 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <h2 style="margin: 0; font-size: 18px; font-weight: 700">Услуга</h2>
 <div v-if="v.svcCards.length" class="bp-calc-svc-grid">
 <div v-for="sc in v.svcCards" :key="sc.id" class="bp-calc-svc-wrap" :class="{on: sc.on}">
-<button type="button" class="bp-calc-svc" :class="{on: sc.on}" :aria-pressed="sc.on ? 'true' : 'false'" @click="sc.pick" style="width: 100%; font-family: Lato, Arial, sans-serif; text-align: left; cursor: pointer; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--bp-text-30272d,#30272D); box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">
-<span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%"><span class="bp-svc-title">{{ sc.name }}</span><span class="bp-svc-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ sc.time }}</span></span>
+<div class="bp-calc-svc" :class="{on: sc.on}" style="position:relative;width: 100%; font-family: Lato, Arial, sans-serif; text-align: left; cursor: pointer; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--bp-text-30272d,#30272D); box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">
+<span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%"><button type="button" class="bp-svc-title bp-service-hit" @click="sc.pick">{{ sc.name }}</button><span class="bp-svc-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ sc.time }}</span></span>
 <span v-if="!sc.ready" class="bp-card-sub">Ваше время стоит <b>{{ sc.tOver }}</b></span>
-<span v-if="sc.ready" class="bp-card-mc"><span>Расходники на 1 клиента</span><b>{{ sc.matCost }}</b></span>
+<details v-if="sc.ready || sc.matCount" class="bp-material-detail"><summary class="bp-card-mc"><span>Расходники на 1 клиента</span><b>{{ sc.matCost }}</b></summary><ul><li v-for="(item, index) in sc.materialUsage" :key="index"><span>{{ item.name }}</span><strong>{{ item.amount }}</strong></li></ul></details>
 <span v-if="!sc.ready &amp;&amp; sc.matCount" class="bp-card-mc warn"><span>Материалов: {{ sc.matCount }} — впишите их цены в «Материалах»</span></span>
 <span v-if="sc.ready" class="bp-card-sub">Себестоимость <b>{{ sc.cost }}</b> · минимум <b>{{ sc.min }}</b></span>
 <span class="bp-pp"><span class="bp-svc-price"><small>Ваша цена</small><b>{{ sc.price }}</b></span><span class="bp-rec-price"><small>Рекомендуемая</small><b>{{ sc.ready ? sc.rec : sc.tRec }}</b></span></span>
 <span class="bp-card-st" :style="`background: ${sc.sBg}; color: ${sc.sCol}`">{{ sc.status }}</span>
-</button>
+</div>
 <button type="button" class="bp-card-addmat" @click="sc.addMats">+ Добавить материалы<template v-if="sc.matCount"> ({{ sc.matCount }})</template></button>
 </div>
 </div>
@@ -2727,7 +2739,15 @@ var st = this.state.set;
 var sv = this.svcOf(key);
 var mats = this.matsFor(key);
 var matCost = 0;
-var me = this; mats.forEach(function (m) { var e = me.eff(m); var p = bpcNum(e.pack); if (p > 0) { matCost += bpcNum(e.price) / p * (e.wear ? 1 : (bpcNum(m.use) > 0 ? bpcNum(m.use) : bpcNum(e.use))); } });
+var materialUsage = mats.map(m => {
+  var e = this.eff(m);
+  var pack = bpcNum(e.pack);
+  var quantity = e.wear ? 1 : (bpcNum(m.use) > 0 ? bpcNum(m.use) : bpcNum(e.use));
+  if (pack > 0) matCost += bpcNum(e.price) / pack * quantity;
+  var unit = e.unit === 'упаковка' ? 'шт' : e.unit;
+  var amount = quantity.toLocaleString('ru-RU', {maximumFractionDigits: 10});
+  return { name: m.name, amount: e.wear ? '1 использование' : (quantity > 0 ? amount + ' ' + (unit || '') : 'Расход не задан') };
+});
 var time = this.state.times[key] != null ? bpcNum(this.state.times[key]) : sv.time;
 var hours = this.autoHours().hours;
 var hour = hours > 0 ? bpcNum(st.expenses) / hours : 0;
@@ -2738,7 +2758,7 @@ var min = cost / (1 - ded);
 var rec = min > 0 ? Math.ceil(min * (1 + bpcNum(st.markup) / 100) / 10) * 10 : 0;
 var tMin = over / (1 - ded);
 var tRec = tMin > 0 ? Math.ceil(tMin * (1 + bpcNum(st.markup) / 100) / 10) * 10 : 0;
-return { mats: matCost, over: over, cost: cost, min: min, rec: rec, time: time, hour: hour, ded: ded, tMin: tMin, tRec: tRec };
+return { materialUsage, mats: matCost, over: over, cost: cost, min: min, rec: rec, time: time, hour: hour, ded: ded, tMin: tMin, tRec: tRec };
 }
 renderVals() {
 var L = this.lib(); var BPC_N = L.BPC_N, bpcNum = L.bpcNum, bpcKey = L.bpcKey, bpcAdd = L.bpcAdd, bpcParse = L.bpcParse, bpcLabel = L.bpcLabel;
@@ -3075,7 +3095,7 @@ var svcCards = svcList.map(function (sv) {
       });
     },
     name: sv.name || 'Без названия', time: duration, mats: self.matsFor(k).length, cost: money(c.cost), min: money(c.min), rec: money(c.rec),
-    matCount: self.matsFor(k).length, matCost: money(c.mats), addMats: function () { up({ svcId: sv.id, delAsk: false, catOpen: true, catPicked: {}, catQ: '', catGOpen: {} }); }, price: mp > 0 ? money(mp) : '—', status: stx, sBg: bg, sCol: col, ready: ready, tOver: money(c.over), tMin: money(c.tMin), tRec: money(c.tRec),
+    materialUsage: c.materialUsage, matCount: c.materialUsage.length, matCost: money(c.mats), addMats: function () { up({ svcId: sv.id, delAsk: false, catOpen: true, catPicked: {}, catQ: '', catGOpen: {} }); }, price: mp > 0 ? money(mp) : '—', status: stx, sBg: bg, sCol: col, ready: ready, tOver: money(c.over), tMin: money(c.tMin), tRec: money(c.tRec),
     open: function () { up({ tab: 'calc', svcId: sv.id, delAsk: false }); } };
 });
 var svcApi = {
