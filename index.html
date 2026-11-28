@@ -1187,6 +1187,32 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-online-new button{min-height:34px;padding:4px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-weight:800;cursor:pointer}
 .bp-online-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#E9D3A6;color:#4A2E0E;font-size:11px;font-weight:800;vertical-align:1px}
 .bp-online-note{display:block;font-size:13px;color:#6E5320;font-style:italic;margin-top:2px}
+
+.bp-fin{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eae3e7,#EAE3E7);box-shadow:0 14px 34px -22px #5E1A3866}
+.bp-fin-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bp-fin-sum>div{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:16px}
+.bp-fin-sum small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.bp-fin-sum b{font-size:22px;white-space:nowrap}
+.bp-fin-sum .in{background:#EAF6EC;color:#1C6B30}.bp-fin-sum .out{background:#FDF1EF;color:#9B2C20}
+.bp-fin-sum .net{background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82);color:#FFF7F0}.bp-fin-sum .net.neg{background:linear-gradient(135deg,#7A1F14,#B23A2B)}
+@media (max-width:520px){.bp-fin-sum{grid-template-columns:1fr 1fr}.bp-fin-sum .net{grid-column:1/-1}}
+.bp-fin-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bp-fin-btns button{min-height:52px;border-radius:16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+.bp-fin-btns .in{border:1px solid #2E7D4F;color:#fff;background:linear-gradient(135deg,#1F5E3A,#2E7D4F 60%,#4E9E6B)}
+.bp-fin-btns .out{border:1px solid #3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F)}
+.bp-fin-form{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;border:1px solid #E9D3A6;background:var(--bp-bg-fffdf8,#FFFCF6)}
+.bp-fin-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.bp-fin-form input,.bp-fin-form select{min-height:44px;border-radius:10px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);padding:0 10px;font-size:15px;background:var(--bp-bg-ffffff,#fff);color:inherit;min-width:0}
+.bp-fin-cats{display:flex;flex-wrap:wrap;gap:6px}
+.bp-fin-cats button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid #E2D2D9;background:#fff;color:#30272D;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.bp-fin-cats button[aria-pressed=true]{background:#8E2F56;border-color:#8E2F56;color:#fff}
+.bp-fin-hint{font-size:12px;color:var(--bp-text-776a71,#776A71)}
+.bp-fin-list h3{margin:6px 0 8px;font-size:16px}
+.bp-fin-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bp-line-f1e4ea,#F1E4EA)}
+.bp-fin-row .ic{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#FDF1EF;color:#9B2C20}
+.bp-fin-row.in .ic{background:#EAF6EC;color:#1C6B30}
+.bp-fin-row .tx{flex:1;min-width:0;display:flex;flex-direction:column}.bp-fin-row .tx b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bp-fin-row .tx small{font-size:12px;color:var(--bp-text-776a71,#776A71)}
+.bp-fin-row .sm{font-weight:800;white-space:nowrap;color:#9B2C20}.bp-fin-row.in .sm{color:#1C6B30}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2423,6 +2449,23 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </template>
 </template>
 </div>
+<section class="bp-fin" aria-label="Доходы и расходы">
+<div class="bp-fin-sum"><div class="in"><small>Доходы</small><b>+ {{ v.fin.inSum }}</b></div><div class="out"><small>Расходы</small><b>− {{ v.fin.outSum }}</b></div><div class="net" :class="{neg: !v.fin.netPos}"><small>{{ v.fin.netPos ? 'Вы в плюсе' : 'Вы в минусе' }}</small><b>{{ v.fin.net }}</b></div></div>
+<div class="bp-fin-btns"><button type="button" class="in" @click="v.fin.open('in')">+ Доход</button><button type="button" class="out" @click="v.fin.open('out')">− Расход</button></div>
+<div v-if="v.fin.form" class="bp-fin-form bp-mode-pane">
+<div class="bp-cli-new-h"><b>{{ v.fin.isOut ? 'Новый расход' : 'Новый доход' }}</b><button type="button" class="bp-cli-back" @click="v.fin.close">Отмена</button></div>
+<div class="bp-fin-cats"><button v-for="c in v.fin.cats" :key="c" type="button" :aria-pressed="c === v.fin.form.cat" @click="v.fin.setCat(c)">{{ c }}</button></div>
+<div class="bp-cli-row"><label>Сумма, {{ v.set.cur }}<input data-f="sum" type="number" inputmode="decimal" min="0" placeholder="0"></label><label>Дата<input data-f="date" type="date" :value="v.fin.form.date"></label></div>
+<template v-if="v.fin.isOut &amp;&amp; v.fin.form.cat === 'Материалы'"><div class="bp-cli-row"><label>Какой материал<select data-f="mat"><option value="">— не указывать —</option><option v-for="m in v.fin.matOpts" :key="m" :value="m">{{ m }}</option></select></label><label>Упаковок<input data-f="packs" type="number" inputmode="decimal" min="0" placeholder="0"></label></div><small class="bp-fin-hint">Если укажете материал и упаковки — они добавятся на склад в «Материалах».</small></template>
+<label>Комментарий<input data-f="note" maxlength="120" :placeholder="v.fin.isOut ? 'Например: клей, патчи, аренда за декабрь' : 'Например: продала уходовое масло'"></label>
+<p v-if="v.fin.err" class="bp-cli-err">{{ v.fin.err }}</p>
+<button type="button" class="bp-cli-save" @click="v.fin.save($event)">Сохранить</button>
+</div>
+<div class="bp-fin-list"><h3>Операции за период</h3>
+<p v-if="v.fin.empty" class="bp-salon-hint">Пока пусто. Доходы от выполненных записей появятся здесь сами, а покупки и другие траты добавляйте кнопкой «− Расход».</p>
+<div v-for="r in v.fin.rows" :key="r.id" class="bp-fin-row" :class="{in: r.inc}"><span class="ic">{{ r.inc ? '+' : '−' }}</span><span class="tx"><b>{{ r.title }}</b><small>{{ r.date }} · {{ r.cat }}</small></span><span class="sm">{{ r.sum }}</span><button v-if="!r.auto" type="button" class="bp-am-x" :aria-label="'Удалить ' + r.title" @click="r.remove">×</button></div>
+</div>
+</section>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
 <div style="background: var(--bp-bg-f7f0f4,#F7F0F4); color: var(--bp-text-30272d,#30272D); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 700; color: var(--bp-text-776a71,#776A71)">Доход</span><span style="font-family: Lato, Arial, sans-serif; font-size: 28px; font-weight: 700">{{ v.inc.total }}</span></div>
 <div style="background: var(--bp-bg-eff7ef,#EFF7EF); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 700; color: var(--bp-text-1c6b30,#1C6B30)">Чистая прибыль</span><span style="font-family: Lato, Arial, sans-serif; font-size: 28px; font-weight: 700; color: var(--bp-text-1c6b30,#1C6B30)">{{ v.inc.profit }}</span><span style="font-size: 12px; color: var(--bp-text-1c6b30,#1C6B30)">доход минус себестоимость и налог</span></div>
@@ -3632,6 +3675,23 @@ inPeriod.forEach(function (a) {
 });
 var maxSum = 0; Object.keys(by).forEach(function (k) { if (by[k].sum > maxSum) { maxSum = by[k].sum; } });
 var bars = Object.keys(by).sort(function (a, b) { return by[b].sum - by[a].sum; }).map(function (k) { return { name: k, sum: money(by[k].sum), count: by[k].count, w: Math.max(4, Math.round(by[k].sum / maxSum * 100)) + '%' }; });
+var finRows = [], finIn = 0, finOut = 0;
+st.appts.forEach(function (a) { if (a.done && a.date >= from && a.date <= st.today) { var pz = bpcNum(a.price); finIn += pz; finRows.push({ id: 'ap' + a.id, type: 'in', date: a.date, title: nameOf(a.clientId) + ' · ' + self.svcOf(a.svc).name, cat: 'Запись', sum: pz, auto: true }); } });
+(st.fin || []).forEach(function (f) { if (f.date >= from && f.date <= st.today) { var v0 = bpcNum(f.sum); if (f.type === 'in') { finIn += v0; } else { finOut += v0; } finRows.push({ id: f.id, type: f.type, date: f.date, title: f.note || f.cat, cat: f.cat + (f.mat ? ' · ' + f.mat + (f.packs ? ' × ' + f.packs + ' уп.' : '') : ''), sum: v0, auto: false,
+  remove: function () { var lb = null; if (f.mat && bpcNum(f.packs) > 0) { var mk = f.mat.toLowerCase(); lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); if (lb[mk]) { var ne = {}; Object.keys(lb[mk]).forEach(function (x) { ne[x] = lb[mk][x]; }); ne.stock = String(Math.max(0, bpcNum(ne.stock) - bpcNum(f.packs))); lb[mk] = ne; } } var o = { fin: (st.fin || []).filter(function (x) { return x.id !== f.id; }) }; if (lb) { o.lib = lb; } up(o); } }); } });
+finRows.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+var finCatsOut = ['Материалы', 'Аренда', 'Коммунальные услуги', 'Реклама', 'Инструменты', 'Обучение', 'Налоги', 'Другое'];
+var finCatsIn = ['Услуга без записи', 'Продажа товара', 'Чаевые', 'Другое'];
+var ff = st.finForm || null;
+var finMatOpts = []; niches.forEach(function (n) { var src = (L.BPC_CATS && L.BPC_CATS[n.id]) ? L.BPC_CATS[n.id] : []; src.forEach(function (g) { g[1].forEach(function (it) { if (finMatOpts.indexOf(it[0]) < 0 && (st.lib[it[0].toLowerCase()] || {}).on) { finMatOpts.push(it[0]); } }); }); });
+var fin = { inSum: money(finIn), outSum: money(finOut), net: money(finIn - finOut), netPos: finIn - finOut >= 0, rows: finRows.map(function (r0) { return { id: r0.id, inc: r0.type === 'in', date: bpcLabel(r0.date), title: r0.title, cat: r0.cat, sum: (r0.type === 'in' ? '+ ' : '− ') + money(r0.sum), auto: r0.auto, remove: r0.remove }; }), empty: !finRows.length,
+  form: ff, isOut: !!(ff && ff.type === 'out'), cats: ff ? (ff.type === 'out' ? finCatsOut : finCatsIn) : [], matOpts: finMatOpts, err: st.finErr || '',
+  open: function (t) { up({ finForm: { type: t, cat: t === 'out' ? 'Материалы' : 'Услуга без записи', date: st.today }, finErr: '' }); }, close: function () { up({ finForm: null, finErr: '' }); },
+  setCat: function (c) { var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.cat = c; up({ finForm: o }); },
+  save: function (e) { var box = e.target.closest('.bp-fin-form'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var sum = bpcNum(val('sum')); if (!(sum > 0)) { up({ finErr: 'Впишите сумму' }); return; }
+    var rec = { id: 'f' + Date.now(), type: ff.type, cat: ff.cat, sum: sum, date: val('date') || st.today, note: val('note') }; var o = {};
+    if (ff.type === 'out' && ff.cat === 'Материалы' && val('mat')) { rec.mat = val('mat'); var pk = bpcNum(val('packs')); if (pk > 0) { rec.packs = pk; var mk = rec.mat.toLowerCase(); var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var cur0 = lb[mk] || { on: true }; var ne = {}; Object.keys(cur0).forEach(function (x) { ne[x] = cur0[x]; }); ne.stock = String(bpcNum(ne.stock) + pk); lb[mk] = ne; o.lib = lb; } }
+    o.fin = (st.fin || []).concat([rec]); o.finForm = null; o.finErr = ''; up(o); } };
 var periods = [['day', 'Сегодня'], ['week', 'Неделя'], ['month', 'Месяц']].map(function (p) { var on = st.period === p[0]; return { label: p[1], on: on, off: !on, pick: function () { up({ period: p[0] }); } }; });
 
 // Read-only dashboard summary; existing revenue and profit formulas are reused.
@@ -3869,7 +3929,7 @@ return {
   week: week, dayTitle: st.day === st.today ? 'Сегодня' : bpcLabel(st.day), dayAppts: dayAppts, noDayAppts: dayAppts.length === 0,
   aform: { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }, aformRec: aformRec > 0 ? String(aformRec) : '0', aformPriceShown: aformPriceShown, aformOwnSet: aformOwn > 0, aformCost: aformCalc ? money(aformCalc.cost) : '—', aformCostNote: aformCalc ? (aformCalc.mats > 0 ? 'время + материалы' : 'пока только время — добавьте материалы') : '', aformLoss: !!(aformCalc && aformPriceNum > 0 && aformPriceNum < aformCalc.cost), aformError: st.aformError,
   clientOptions: clients.map(function (c) { return { id: c.id, name: c.name }; }), svcOptions: svcOptions,
-  periods: periods, inc: { total: money(total), profit: money(prof), count: inPeriod.length, avg: money(inPeriod.length ? total / inPeriod.length : 0), bars: bars, empty: bars.length === 0 },
+  fin: fin, periods: periods, inc: { total: money(total), profit: money(prof), count: inPeriod.length, avg: money(inPeriod.length ? total / inPeriod.length : 0), bars: bars, empty: bars.length === 0 },
   sharpList: sharpList, hasSharp: sharpList.length > 0, lowList: lowList, hasLow: lowList.length > 0, noLow: lowList.length === 0, lowCount: lowList.length, toRemind: function () { up({ tab: 'remind', libShow: false }); },
   tomorrow: tomorrow, noTomorrow: tomorrow.length === 0, dueList: dueList, noDue: dueList.length === 0,
   planPick: { open: !!st.planOpen, err: st.planErr || '', show: function () { up({ planOpen: true, planErr: '' }); }, close: function () { up({ planOpen: false, planErr: '' }); },
@@ -3960,7 +4020,7 @@ function dc(Logic, tpl, props) {
   };
 }
 
-var SAVE_KEYS = ['set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'salonSvcOpen', 'slotMaster', 'onlineNew'];
+var SAVE_KEYS = ['set', 'times', 'mats', 'prices', 'clients', 'appts', 'svcs', 'archivedServices', 'lib', 'libCustom', 'seq', 'sphere', 'staff', 'slots', 'slotsBy', 'workPlan', 'bookMode', 'salonSvcOpen', 'slotMaster', 'onlineNew', 'fin'];
 var DAY = 86400000;
 
 function pick(state) {
