@@ -1031,6 +1031,31 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-quick-add button span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffffff26;font-size:20px;line-height:1;transition:transform .3s}
 .bp-quick-add button[aria-pressed=true] span{transform:rotate(45deg)}
 .bp-quick-add button:active{transform:scale(.98)}
+
+.bp-cli-pick{display:flex;flex-direction:column;gap:8px}
+.bp-cli-lbl{font-size:14px;font-weight:700}
+.bp-cli-search{min-height:46px;border-radius:12px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);padding:0 12px;font-size:15px;background:var(--bp-bg-ffffff,#fff);color:inherit}
+.bp-cli-list{display:flex;flex-direction:column;gap:6px}
+.bp-cli-list>small{font-size:12px;color:var(--bp-text-776a71,#776A71);font-weight:700}
+.bp-cli-list button,.bp-cli-chip{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:1px solid var(--bp-line-eae3e7,#EAE3E7);background:var(--bp-bg-ffffff,#fff);color:inherit;cursor:pointer;font-family:inherit}
+.bp-cli-list button:hover{border-color:#C9A46A}
+.bp-cli-chip{border:1.5px solid #C9A46A;background:linear-gradient(135deg,#FFFDF8,#FBF0F4);cursor:default}
+.bp-cli-chip>button{margin-left:auto;width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-ffffff,#fff);color:#9B2C20;font-size:18px;cursor:pointer}
+.bp-cli-ava{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#B85A82)}
+.bp-cli-who{display:flex;flex-direction:column;min-width:0}.bp-cli-who b{font-size:15px}.bp-cli-who small{font-size:12.5px;color:var(--bp-text-776a71,#776A71)}
+.bp-cli-none{margin:0;font-size:13px;color:var(--bp-text-776a71,#776A71)}
+.bp-cli-actions{display:flex;flex-wrap:wrap;gap:8px}
+.bp-cli-actions button{min-height:40px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit}
+.bp-cli-new-btn{border:1px solid #3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F)}
+.bp-cli-contacts{border:1px solid #C9A46A;color:#4A2E0E;background:linear-gradient(135deg,#FFF8EA,#E7C687)}
+.bp-cli-new{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;border:1px solid #E9D3A6;background:var(--bp-bg-fffdf8,#FFFCF6)}
+.bp-cli-new-h{display:flex;justify-content:space-between;align-items:center}.bp-cli-new-h button{border:none;background:none;color:#8E2F56;font-weight:700;cursor:pointer;font-family:inherit}
+.bp-cli-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bp-cli-new label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.bp-cli-new input{min-height:42px;border-radius:10px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);padding:0 10px;font-size:15px;background:var(--bp-bg-ffffff,#fff);color:inherit;min-width:0}
+.bp-cli-save{min-height:44px;border-radius:999px;border:none;font-weight:800;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);cursor:pointer;font-family:inherit}
+.bp-cli-err{margin:0;color:#9B2C20;font-size:13px;font-weight:700}
+.bp-cli-note{margin:0;font-size:13px;color:#1C6B30;font-weight:700}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2044,12 +2069,26 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-quick-add"><button type="button" :aria-pressed="v.formAppt" @click="v.openForm('appt')"><span>+</span>Новая запись</button><button type="button" :aria-pressed="v.formClient" @click="v.openForm('client')"><span>+</span>Новый клиент</button></div>
 <section v-if="v.formAppt" class="bp-mode-pane" aria-label="Новая запись" style=" background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 700">Новая запись</h2>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Клиент
-<select :value="v.aform.clientId" @change="v.on.aClient" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px">
-<option value="">— выберите —</option>
-<template v-for="(o, $index) in v.clientOptions"><option :value="o.id">{{ o.name }}</option></template>
-</select>
-</label>
+<div class="bp-cli-pick">
+<span class="bp-cli-lbl">Клиент</span>
+<div v-if="v.cli.sel" class="bp-cli-chip"><span class="bp-cli-ava">{{ v.cli.sel.initial }}</span><span class="bp-cli-who"><b>{{ v.cli.sel.name }}</b><small>{{ v.cli.sel.phone || 'без телефона' }}</small></span><button type="button" aria-label="Выбрать другого клиента" @click="v.cli.clear">×</button></div>
+<template v-else>
+<template v-if="!v.cli.creating">
+<input class="bp-cli-search" type="search" placeholder="Имя, фамилия или телефон" aria-label="Найти клиента" autocomplete="off" :value="v.cli.q" @input="v.cli.setQ">
+<div v-if="v.cli.matches.length" class="bp-cli-list"><small v-if="!v.cli.q">Недавние клиенты</small><button v-for="c in v.cli.matches" :key="c.id" type="button" @click="c.pick"><span class="bp-cli-ava">{{ c.initial }}</span><span class="bp-cli-who"><b>{{ c.name }}</b><small>{{ c.phone || 'без телефона' }}</small></span></button></div>
+<p v-else-if="v.cli.q" class="bp-cli-none">В базе нет «{{ v.cli.q }}»</p>
+<div class="bp-cli-actions"><button type="button" class="bp-cli-new-btn" @click="v.cli.startNew">+ Новый клиент</button><button v-if="v.cli.canContacts" type="button" class="bp-cli-contacts" @click="v.cli.fromContacts">Из контактов телефона</button></div>
+</template>
+<div v-else class="bp-cli-new">
+<div class="bp-cli-new-h"><b>Новый клиент</b><button type="button" @click="v.cli.cancelNew">Отмена</button></div>
+<div class="bp-cli-row"><label>Имя<input data-f="first" autocomplete="off" :value="v.cli.preFirst" maxlength="60" enterkeyhint="next"></label><label>Фамилия<input data-f="last" autocomplete="off" :value="v.cli.preLast" maxlength="60" enterkeyhint="next"></label></div>
+<label>Телефон<input data-f="phone" type="tel" inputmode="tel" autocomplete="off" :value="v.cli.prePhone" maxlength="25" placeholder="+373 ..."></label>
+<p v-if="v.cli.newErr" class="bp-cli-err" role="alert">Впишите имя клиента</p>
+<button type="button" class="bp-cli-save" @click="v.cli.saveNew($event)">Сохранить и выбрать</button>
+</div>
+</template>
+<p v-if="v.cli.note" class="bp-cli-note" role="status">{{ v.cli.note }}</p>
+</div>
 <label v-if="v.salonMode" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Мастер
 <select :value="v.aformMaster" @change="v.on.aMaster" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px">
 <option value="">— выберите —</option>
@@ -3448,7 +3487,31 @@ return {
   hasLogout: typeof this.props.onLogout === 'function', logout: function () { if (self.props.onLogout) { self.props.onLogout(); } }, userEmail: this.props.email || '', planNote: this.props.planNote || '',
   hasBack: typeof this.props.onBack === 'function', back: function () { if (self.props.onBack) { self.props.onBack(); } },
   planName: planNames[this.props.plan] || 'Premium', spheres: spheres, tabs: tabs,
-  tabMaterials: st.tab === 'materials', tabDash: st.tab === 'dash', dashboard: dashboard, pageLabel: (tabDefs.find(function(t){return t[0]===st.tab;}) || tabDefs[0])[1], tabCalc: st.tab === 'calc', tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
+  tabMaterials: st.tab === 'materials', tabDash: st.tab === 'dash', dashboard: dashboard, pageLabel: (tabDefs.find(function(t){return t[0]===st.tab;}) || tabDefs[0])[1], tabCalc: st.tab === 'calc', cli: (function () {
+    var q = String(st.cq || '').trim(); var ql = q.toLowerCase(); var qd = q.replace(/\D/g, '');
+    var ini = function (n) { return (n || '?').trim().charAt(0).toUpperCase(); };
+    var pickC = function (c) { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = c.id; up({ aform: f, aformError: false, cq: '', cNew: false, cNote: '' }); };
+    var addAndPick = function (name, phone, note) { var id = 'c' + st.seq; var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = id; up({ clients: st.clients.concat([{ id: id, name: name, phone: phone || '', note: '' }]), seq: st.seq + 1, aform: f, aformError: false, cq: '', cNew: false, cNewErr: false, cNote: note || '' }); };
+    var list = st.clients.slice();
+    var matches = q ? list.filter(function (c) { return (c.name || '').toLowerCase().indexOf(ql) >= 0 || (qd.length >= 3 && String(c.phone || '').replace(/\D/g, '').indexOf(qd) >= 0); }) : list.slice().reverse();
+    var selC = st.clients.filter(function (c) { return c.id === st.aform.clientId; })[0];
+    var isPhone = qd.length >= 5 && qd.length >= q.replace(/\s/g, '').length - 2;
+    var parts = isPhone ? [] : q.split(/\s+/);
+    return {
+      q: st.cq || '', setQ: function (e) { up({ cq: e.target.value }); },
+      matches: matches.slice(0, 6).map(function (c) { return { id: c.id, name: c.name, phone: c.phone, initial: ini(c.name), pick: function () { pickC(c); } }; }),
+      sel: selC ? { name: selC.name, phone: selC.phone, initial: ini(selC.name) } : null,
+      clear: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = ''; up({ aform: f, cNote: '' }); },
+      creating: !!st.cNew, newErr: !!st.cNewErr, note: st.cNote || '',
+      preFirst: parts[0] || '', preLast: parts.slice(1).join(' '), prePhone: isPhone ? q : '',
+      startNew: function () { up({ cNew: true, cNewErr: false }); },
+      cancelNew: function () { up({ cNew: false, cNewErr: false }); },
+      saveNew: function (e) { var box = e.target.closest('.bp-cli-new'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var name = (val('first') + ' ' + val('last')).trim(); if (!val('first')) { up({ cNewErr: true }); return; } addAndPick(name, val('phone'), 'Клиент «' + name + '» сохранён в базе'); },
+      canContacts: !!(navigator.contacts && navigator.contacts.select),
+      fromContacts: function () { navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (res) { var c = res && res[0]; if (!c) { return; } var name = String((c.name && c.name[0]) || '').trim(); var phone = String((c.tel && c.tel[0]) || '').trim(); var pd = phone.replace(/\D/g, ''); var ex = st.clients.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (ex) { pickC(ex); return; } addAndPick(name || phone || 'Клиент', phone, 'Добавлен из контактов'); }).catch(function () {}); }
+    };
+  })(),
+  tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
   units: ['шт', 'мл', 'л', 'г', 'кг', 'пара', 'м', 'см', 'линия'].map(function (v) { return { v: v }; }),
   currencies: serviceCurrencies.map(([code, name]) => ({v: window.BP_CUR_SYM(code), label: name + ' (' + code + ')'})), set: st.set, hourCost: money(r.hour),
   libShow: !!st.libShow, libBtn: 'Мои материалы', libGroups: libGroups, libApi: libApi, libQ: st.libQ, libNew: st.libNew, addOpen: !!st.addOpen, addCatV: st.addCat, addNameV: st.addName || '', addUnitV: st.addUnit || 'шт', addIsPack: st.addUnit === 'упаковка', addPerV: st.addPer || '', addErr: !!st.addErr, libCatOpts: libCats.map(function (c) { return { v: c }; }), libStat: libFilled + ' из ' + libTotal, libHasAny: libFilled > 0, clearAskV: !!st.clearAsk,
