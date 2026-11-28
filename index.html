@@ -1024,6 +1024,13 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-salon-svc.on{border:1.5px solid #C9A46A;box-shadow:0 0 0 3px #E9D3A655}
 .bp-salon-svc span{display:flex;flex-direction:column;gap:2px}.bp-salon-svc b{font-size:16px}.bp-salon-svc small{font-size:13px;color:var(--bp-text-776a71,#776A71)}
 .bp-salon-svc em{font-style:normal;font-weight:800;font-size:17px;color:#8E2F56;white-space:nowrap}
+
+.bp-quick-add{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bp-quick-add button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:10px 14px;border-radius:18px;font-family:inherit;font-size:16px;font-weight:800;line-height:1.15;cursor:pointer;transition:transform .15s,box-shadow .2s;border:1px solid #3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#7E2A4E 45%,#A9476F);box-shadow:inset 0 1px 0 #ffffff33,0 10px 22px -12px #5E1A38aa}
+.bp-quick-add button+button{border-color:#C9A46A;color:#4A2E0E;background:linear-gradient(135deg,#FFF8EA,#F3DDB2 55%,#E7C687);box-shadow:inset 0 1px 0 #fff9,0 10px 22px -12px #A07A3aaa}
+.bp-quick-add button span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffffff26;font-size:20px;line-height:1;transition:transform .3s}
+.bp-quick-add button[aria-pressed=true] span{transform:rotate(45deg)}
+.bp-quick-add button:active{transform:scale(.98)}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2034,29 +2041,8 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <p v-if="v.staffErr" class="bp-salon-hint warn" role="alert">Впишите имя мастера</p>
 </section>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
-<section aria-label="Записи на день" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-<h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ v.dayTitle }}</h2>
-<template v-for="(a, $index) in v.dayAppts">
-<div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
-<span style="font-family: Lato, Arial, sans-serif; font-size: 18px; font-weight: 700; min-width: 64px">{{ a.time }}</span>
-<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}<template v-if="a.master"> · мастер {{ a.master }}</template></span></div>
-<span style="font-size: 16px; font-weight: 700">{{ a.price }}</span>
-<template v-if="a.done">
-<button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: none; background: var(--bp-bg-eff7ef,#EFF7EF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">✓ Выполнено</button>
-</template>
-<template v-if="a.notDone">
-<button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #1C6B30; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">Отметить выполненной</button>
-</template>
-<button type="button" aria-label="Удалить запись" @click="a.remove" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--bp-bg-f7f1f4,#F7F1F4); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#776A71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"></path></svg></button>
-</div>
-</template>
-<template v-if="v.noDayAppts">
-<div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px dashed var(--bp-line-d8cdd3,#D8CDD3); border-radius: 16px; padding: 24px; text-align: center; color: var(--bp-text-776a71,#776A71)">На этот день записей нет</div>
-</template>
-</section>
-
-<section aria-label="Новая запись" style="flex: 1 1 300px; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<div class="bp-quick-add"><button type="button" :aria-pressed="v.formAppt" @click="v.openForm('appt')"><span>+</span>Новая запись</button><button type="button" :aria-pressed="v.formClient" @click="v.openForm('client')"><span>+</span>Новый клиент</button></div>
+<section v-if="v.formAppt" class="bp-mode-pane" aria-label="Новая запись" style=" background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 700">Новая запись</h2>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Клиент
 <select :value="v.aform.clientId" @change="v.on.aClient" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px">
@@ -2092,12 +2078,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <p v-if="!v.svcOptions.length">Добавьте услугу для этого вида деятельности в разделе «Мои услуги».</p>
 <button type="button" :disabled="!v.svcOptions.length" @click="v.on.addAppt" style="font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 48px; border-radius: 999px; border: none; background: #8E2F56; color: #FFFFFF; cursor: pointer">Добавить запись</button>
 </section>
-</div>
-</div>
-</template>
-<template v-if="v.tabClients">
-<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 32px; padding-top: 28px; border-top: 2px solid var(--bp-line-eae3e7,#EAE3E7)">
-<section aria-label="Новый клиент" style="flex: 1 1 280px; background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<section v-if="v.formClient" class="bp-mode-pane" aria-label="Новый клиент" style=" background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 18px; font-weight: 700">Новый клиент</h2>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Имя
 <input type="text" :value="v.cform.name" @input="v.on.cName" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 12px; font-size: 15px">
@@ -2110,6 +2091,33 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </label>
 <button type="button" @click="v.on.addClient" style="font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 48px; border-radius: 999px; border: none; background: #8E2F56; color: #FFFFFF; cursor: pointer">Добавить клиента</button>
 </section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-label="Записи на день" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ v.dayTitle }}</h2>
+<template v-for="(a, $index) in v.dayAppts">
+<div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid var(--bp-line-eae3e7,#EAE3E7); border-radius: 16px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<span style="font-family: Lato, Arial, sans-serif; font-size: 18px; font-weight: 700; min-width: 64px">{{ a.time }}</span>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">{{ a.client }}</span><span style="font-size: 14px; color: var(--bp-text-776a71,#776A71)">{{ a.service }}<template v-if="a.master"> · мастер {{ a.master }}</template></span></div>
+<span style="font-size: 16px; font-weight: 700">{{ a.price }}</span>
+<template v-if="a.done">
+<button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: none; background: var(--bp-bg-eff7ef,#EFF7EF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">✓ Выполнено</button>
+</template>
+<template v-if="a.notDone">
+<button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #1C6B30; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">Отметить выполненной</button>
+</template>
+<button type="button" aria-label="Удалить запись" @click="a.remove" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--bp-bg-f7f1f4,#F7F1F4); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#776A71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"></path></svg></button>
+</div>
+</template>
+<template v-if="v.noDayAppts">
+<div style="background: var(--bp-bg-ffffff,#FFFFFF); border: 1px dashed var(--bp-line-d8cdd3,#D8CDD3); border-radius: 16px; padding: 24px; text-align: center; color: var(--bp-text-776a71,#776A71)">На этот день записей нет</div>
+</template>
+</section>
+
+</div>
+</div>
+</template>
+<template v-if="v.tabClients">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 32px; padding-top: 28px; border-top: 2px solid var(--bp-line-eae3e7,#EAE3E7)">
 
 <section aria-label="Клиенты" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
@@ -3301,7 +3309,7 @@ var clientRows = clients.filter(function (c) { return !q || c.name.toLowerCase()
     last: hist.length ? bpcLabel(hist[0].date) : '—', open: open, noHistory: hist.length === 0,
     history: hist.map(function (a) { return { date: bpcLabel(a.date), service: self.svcOf(a.svc).name, price: money(a.price) }; }),
     toggle: function () { up({ openClient: open ? null : c.id }); },
-    book: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = c.id; up({ tab: 'appts', aform: f, aformError: false }); } };
+    book: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = c.id; up({ tab: 'appts', aform: f, aformError: false, apptForm: 'appt' }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } };
 });
 
 var sphereAppointments = appts.filter(function (a) { return a.svc && a.svc.split("|")[0] === active.id; });
@@ -3440,7 +3448,7 @@ return {
   hasLogout: typeof this.props.onLogout === 'function', logout: function () { if (self.props.onLogout) { self.props.onLogout(); } }, userEmail: this.props.email || '', planNote: this.props.planNote || '',
   hasBack: typeof this.props.onBack === 'function', back: function () { if (self.props.onBack) { self.props.onBack(); } },
   planName: planNames[this.props.plan] || 'Premium', spheres: spheres, tabs: tabs,
-  tabMaterials: st.tab === 'materials', tabDash: st.tab === 'dash', dashboard: dashboard, pageLabel: (tabDefs.find(function(t){return t[0]===st.tab;}) || tabDefs[0])[1], tabCalc: st.tab === 'calc', tabClients: st.tab === 'appts', tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
+  tabMaterials: st.tab === 'materials', tabDash: st.tab === 'dash', dashboard: dashboard, pageLabel: (tabDefs.find(function(t){return t[0]===st.tab;}) || tabDefs[0])[1], tabCalc: st.tab === 'calc', tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
   units: ['шт', 'мл', 'л', 'г', 'кг', 'пара', 'м', 'см', 'линия'].map(function (v) { return { v: v }; }),
   currencies: serviceCurrencies.map(([code, name]) => ({v: window.BP_CUR_SYM(code), label: name + ' (' + code + ')'})), set: st.set, hourCost: money(r.hour),
   libShow: !!st.libShow, libBtn: 'Мои материалы', libGroups: libGroups, libApi: libApi, libQ: st.libQ, libNew: st.libNew, addOpen: !!st.addOpen, addCatV: st.addCat, addNameV: st.addName || '', addUnitV: st.addUnit || 'шт', addIsPack: st.addUnit === 'упаковка', addPerV: st.addPer || '', addErr: !!st.addErr, libCatOpts: libCats.map(function (c) { return { v: c }; }), libStat: libFilled + ' из ' + libTotal, libHasAny: libFilled > 0, clearAskV: !!st.clearAsk,
@@ -3457,7 +3465,7 @@ return {
   staffAdd: function (e) { var form = e && e.target && e.target.closest ? e.target.closest('form') : null; var inp = form ? form.querySelector('input') : null; var n = String(inp ? inp.value : (st.staffDraft || '')).trim(); if (!n) { up({ staffErr: true }); if (inp) { inp.focus(); } return; } if (inp) { inp.value = ''; if (inp.blur) { inp.blur(); } } var sp = {}; sp[active.id] = true; var nid = 'm' + Date.now(); up({ staff: staff.concat([{ id: nid, name: n, sph: sp }]), staffDraft: '', staffErr: false, staffOpen: nid }); },
   sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master',
   salonSvc: self.servicesOf(active.id).map(function (service) { var k = active.id + '|' + service.id; var c = self.calc(k); var own = bpcNum(st.prices[k]); var mins = Math.round(c.time * 60); return { key: k, name: service.name || 'Без названия', time: (mins >= 60 ? Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '') : mins + ' мин'), price: money(own > 0 ? own : c.rec), on: k === aformSvc,
-    pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
+    pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f, apptForm: 'appt' }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
   enterBooking: function(mode) {
     const catalog = niches.map(n => ({id:n.id,label:n.label,services:self.servicesOf(n.id).map(s => {
       const key=n.id+'|'+s.id, calc=self.calc(key);
