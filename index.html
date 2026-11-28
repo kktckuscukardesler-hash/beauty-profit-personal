@@ -2183,7 +2183,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-slots-h"><b>Окна для записи</b><button type="button" class="bp-slots-link" @click="v.sl.edit">Изменить</button></div>
 <div v-if="v.sl.chosen.length" class="bp-slots-chips"><span v-for="t in v.sl.chosenInfo" :key="t.t" :class="{busy: t.busy}" :title="t.busy ? 'Занято: ' + t.busy : ''">{{ t.t }}</span></div>
 <p v-if="v.sl.busyCount" class="bp-salon-hint">Зачёркнутые окна уже заняты записями{{ v.sl.salon ? ' этого мастера (по любому направлению)' : '' }}.</p>
-<p v-else class="bp-salon-hint">На этот день окон нет — нажмите «Изменить».</p>
+<p v-if="!v.sl.chosen.length" class="bp-salon-hint">На этот день окон нет — нажмите «Изменить».</p>
 </template>
 <button type="button" class="bp-slots-btn pri" @click="v.sl.save">{{ v.sl.editing ? 'Сохранить и закрыть' : 'Готово' }}</button>
 <button type="button" class="bp-slots-btn" @click="v.sl.applyOpen">Применить к другим датам</button>
@@ -2202,10 +2202,6 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-online-url"><input readonly :value="v.online.url" aria-label="Ссылка на онлайн-запись" @focus="$event.target.select()"><button type="button" @click="v.online.copy">{{ v.online.copied ? 'Скопировано ✓' : 'Скопировать' }}</button></div>
 <div class="bp-online-actions"><button type="button" class="pri" @click="v.online.open">Открыть страницу записи</button><button type="button" @click="v.online.share">Поделиться</button></div>
 <p class="bp-salon-hint">Это демоверсия: страница записи работает на этом устройстве. Когда сайт подключат к серверу, по этой ссылке смогут записываться клиенты с любого телефона.</p>
-</section>
-<section class="bp-salon-card">
-<h2>Что увидит клиент</h2>
-<div class="bp-online-steps"><div><b>1</b><span>Направление и услугу с ценой</span></div><div><b>2</b><span v-if="v.salonMode">Мастера</span><span v-else>Удобную дату</span></div><div><b>3</b><span>Свободное время</span></div><div><b>4</b><span>Имя и телефон → заявка вам</span></div></div>
 </section>
 </div>
 </template>
