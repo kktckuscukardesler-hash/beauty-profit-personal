@@ -1235,6 +1235,7 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-low-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,#FFF8EA,#F8E7C4);border:1px solid #E2C48A;color:#4A2E0E;font-size:14px}
 .bp-low-strip b{flex:1;min-width:180px}.bp-low-strip button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid #C9A46A;background:#fff;color:#4A2E0E;font-weight:800;cursor:pointer;font-family:inherit}
 .bp-low-strip button.x{border:none;background:none;font-size:18px;padding:0 6px}
+.bp-pp-note{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#E9D3A626;border:1px solid #E9D3A699;color:#F3DDB2;font-size:14px;font-weight:600}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1977,6 +1978,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </div></div></header>
 <div v-if="v.planPick.open" class="bp-pp-overlay" @click.self="v.planPick.close"><div class="bp-pp-sheet" role="dialog" aria-modal="true" aria-label="Тарифы">
 <div class="bp-pp-head"><div><small>Beauty Profit</small><h2>Выберите тариф</h2><p>Сменить можно в любой момент</p></div><button type="button" class="bp-pp-x" aria-label="Закрыть" @click="v.planPick.close">×</button></div>
+<p v-if="v.planPick.salonNote" class="bp-pp-note">Режим «Салон» — мастера, их расписания и запись к мастерам — доступен в тарифе «Салон Pro».</p>
 <div class="bp-pp-list"><button v-for="pl in v.planPick.plans" :key="pl.id" type="button" class="bp-pp-card" :class="{on: pl.on, pop: pl.popular}" @click="pl.choose">
 <span class="bp-pp-top"><b>{{ pl.name }}</b><em v-if="pl.on">Ваш тариф</em><em v-else-if="pl.popular" class="pop">Популярный</em></span>
 <span class="bp-pp-price">{{ pl.price }}<small>{{ pl.period }}</small></span>
@@ -2219,7 +2221,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-online-tab">
 <section class="bp-online-hero"><small>Beauty Profit</small><h2>Онлайн-запись</h2><p>Клиенты сами выбирают услугу, дату и свободное время — запись сразу появляется у вас в «Запись клиентов».</p>
 <p v-if="v.onlineNew" class="bp-online-new">Новых онлайн-записей: {{ v.onlineNew }} <button type="button" @click="v.onlineSeen">Посмотреть</button></p>
-<div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>одна запись</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>выбор мастера</small></button></div>
+<div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>одна запись</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон<template v-if="!v.salonAllowed"> 🔒</template></b><small>{{ v.salonAllowed ? 'выбор мастера' : 'в тарифе Салон Pro' }}</small></button></div>
 </section>
 <template v-if="v.sl.salon">
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
@@ -2269,7 +2271,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-if="v.tabAppts">
 <div style="display: flex; flex-direction: column; gap: 20px">
 <section class="bp-online-entry" aria-label="Онлайн-запись">
-<div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>мои записи</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>мастера и направления</small></button></div>
+<div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>мои записи</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон<template v-if="!v.salonAllowed"> 🔒</template></b><small>{{ v.salonAllowed ? 'мастера и направления' : 'в тарифе Салон Pro' }}</small></button></div>
 </section>
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px">
@@ -3694,7 +3696,8 @@ var bpDur = function (svcKey) { var t = st.times && st.times[svcKey] != null ? b
 var bpBusy = function (masterId, date, a, b, skipId) { return st.appts.filter(function (x) { return x.id !== skipId && x.date === date && (x.master || '') === (masterId || '') && bpMin(x.time) < b && a < bpMin(x.time) + bpDur(x.svc); }); };
 var staff = st.staff || [];
 var staffById = {}; staff.forEach(function (m) { staffById[m.id] = m; });
-var salonMode = st.bookMode === 'salon';
+var salonAllowed = self.props.plan === 'salon';
+var salonMode = salonAllowed && st.bookMode === 'salon';
 var sphereStaffArr = staff.filter(function (m) { return m.sph && m.sph[active.id]; });
 var aformMaster = sphereStaffArr.some(function (m) { return m.id === st.aform.master; }) ? st.aform.master : (sphereStaffArr.length === 1 ? sphereStaffArr[0].id : '');
 dayAppts.forEach(function (d, i) { var src = sphereAppointments.filter(function (a) { return a.date === st.day; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; })[i]; d.master = src && src.master && staffById[src.master] ? staffById[src.master].name : ''; });
@@ -3931,7 +3934,7 @@ return {
   online: (function () { var url = location.href.split('#')[0].replace(/[^/]*$/, '') + 'book.html';
     try {
       var pubBusy = st.appts.map(function (x) { return { date: x.date, time: x.time, dur: bpDur(x.svc), master: x.master || '' }; });
-      var pub = { v: 1, name: profile.name, initial: profile.initial, phone: profile.phone, mode: st.bookMode === 'salon' ? 'salon' : 'solo', cur: cur,
+      var pub = { v: 1, name: profile.name, initial: profile.initial, phone: profile.phone, mode: salonMode ? 'salon' : 'solo', cur: cur,
         activities: niches.map(function (n) { return { id: n.id, label: n.label, services: self.servicesOf(n.id).map(function (sv) { var k = n.id + '|' + sv.id; var own = bpcNum(st.prices[k]); var c = self.calc(k); return { key: k, name: sv.name, minutes: bpDur(k), price: own > 0 ? own : 0 }; }) }; }).filter(function (a) { return a.services.length; }),
         staff: (st.staff || []).map(function (m) { return { id: m.id, name: m.name, sph: Object.keys(m.sph || {}).filter(function (k) { return m.sph[k]; }) }; }),
         slots: st.slots || {}, slotsBy: st.slotsBy || {}, busy: pubBusy, today: st.today };
@@ -3957,7 +3960,7 @@ return {
   catSearch: function (e) { up({ catQ: e.target.value }); },
   catCustom: function () { var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.concat([{ name: '', unit: 'шт', pack: '', hint: '1', price: '', use: '1' }]); up({ mats: mm, catOpen: false, catPicked: {}, catQ: '' }); },
   salonSvcOpen: !!st.salonSvcOpen, salonSvcToggle: function () { up({ salonSvcOpen: !st.salonSvcOpen }); },
-  salonMode: salonMode, setMode: function (m) { up({ bookMode: m, aformError: false }); },
+  salonMode: salonMode, salonAllowed: salonAllowed, setMode: function (m) { if (m === 'salon' && !salonAllowed) { up({ planOpen: true, planErr: '', salonLockNote: true }); return; } up({ bookMode: m, aformError: false }); },
   staffList: staff.map(function (m) { var sumL = niches.filter(function (n) { return m.sph && m.sph[n.id]; }).map(function (n) { return n.label; }); return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(), summary: sumL.length ? sumL.join(', ') : 'нажмите ✎ и отметьте направления', open: st.staffOpen === m.id, toggleOpen: function () { up({ staffOpen: st.staffOpen === m.id ? '' : m.id }); },
     remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
     spheres: niches.map(function (n) { var on = !!(m.sph && m.sph[n.id]); return { id: n.id, label: n.label, on: on, toggle: function () { up({ staff: staff.map(function (x) { if (x.id !== m.id) { return x; } var sp = {}; Object.keys(x.sph || {}).forEach(function (k) { sp[k] = x.sph[k]; }); sp[n.id] = !on; return { id: x.id, name: x.name, sph: sp }; }) }); } }; }) }; }),
@@ -3988,7 +3991,7 @@ return {
   fin: fin, periods: periods, inc: { total: money(total), profit: money(prof), count: inPeriod.length, avg: money(inPeriod.length ? total / inPeriod.length : 0), bars: bars, empty: bars.length === 0 },
   sharpList: sharpList, hasSharp: sharpList.length > 0, lowList: lowList, hasLow: lowList.length > 0, noLow: lowList.length === 0, lowCount: lowList.length, toRemind: function () { up({ tab: 'remind', libShow: false }); },
   tomorrow: tomorrow, noTomorrow: tomorrow.length === 0, dueList: dueList, noDue: dueList.length === 0,
-  planPick: { open: !!st.planOpen, err: st.planErr || '', show: function () { up({ planOpen: true, planErr: '' }); }, close: function () { up({ planOpen: false, planErr: '' }); },
+  planPick: { open: !!st.planOpen, err: st.planErr || '', salonNote: !!st.salonLockNote, show: function () { up({ planOpen: true, planErr: '', salonLockNote: false }); }, close: function () { up({ planOpen: false, planErr: '', salonLockNote: false }); },
     plans: ((window.BPC_APP && window.BPC_APP.signupPlans) || []).map(function (pl) { var cur = self.props.plan; return { id: pl.id, name: pl.name, price: pl.price, period: pl.period, sub: pl.sub, features: pl.features || [], popular: !!pl.popular, on: cur === pl.id, choose: function () { if (cur === pl.id) { up({ planOpen: false }); return; } var res = window.BP_SET_PLAN ? window.BP_SET_PLAN(pl.id, st.tab) : 'Не удалось сменить тариф.'; if (res) { up({ planErr: res }); } } }; }) },
   hoursInfo: this.autoHours(), setClosed: !(st.setOpenAt && st.setOpenAt === (window.BP_PAGE_ID || (window.BP_PAGE_ID = String(Date.now()) + Math.random()))),
   rentOn: st.set.rentOn === '1', rentOff: st.set.rentOn === '0',
@@ -4267,7 +4270,7 @@ var root = {
       signupPlan: 'master', signupPlans: [
         { id: 'start', name: 'Старт', price: '$0', period: '/ навсегда', sub: 'Калькулятор цены — бесплатно всегда', cta: 'Начать бесплатно', features: ['Калькулятор себестоимости и цены', 'Мои материалы и мои услуги', '7 дней CRM в подарок: клиенты, записи, статистика'] },
         { id: 'master', name: 'Мастер', price: '$4,99', period: '/ месяц', sub: 'Для частного мастера', popular: true, cta: 'Выбрать «Мастер»', features: ['До двух видов деятельности на выбор', 'Клиенты, записи, напоминания', 'Статистика: выручка, материалы, расходы, прибыль', 'Склад: материалы списываются сами'] },
-        { id: 'salon', name: 'Салон Pro', price: '$19,99', period: '/ месяц', sub: 'Для салона и команды', cta: 'Выбрать «Салон Pro»', features: ['Все виды деятельности без ограничений', 'Всё из тарифа «Мастер»', 'Скоро: кабинет администратора и доступ для каждого мастера'] }
+        { id: 'salon', name: 'Салон Pro', price: '$19,99', period: '/ месяц', sub: 'Для салона и команды', cta: 'Выбрать «Салон Pro»', features: ['Все виды деятельности без ограничений', 'Всё из тарифа «Мастер»', 'Режим «Салон»: мастера и их направления', 'Своё расписание окон у каждого мастера', 'Онлайн-запись клиентов к выбранному мастеру', 'Скоро: кабинет администратора и доступ для каждого мастера'] }
       ],
             signupCountry: bpDefaultCountry(), signupPhone: '', signupPhoneFull: '', signupAuthNotice: '', countryQuery: '',
       signupName: '',
