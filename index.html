@@ -1222,6 +1222,19 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-fin-more{align-self:flex-start;min-height:40px;padding:6px 16px;border-radius:999px;border:1px dashed #C9A46A;background:#fff;color:#8E2F56;font-weight:800;cursor:pointer;font-family:inherit}
 .bp-fin-total{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#FDF1EF;color:#9B2C20;font-weight:700}.bp-fin-total b{font-size:18px}
 .bp-fin-row .tx small.it{color:#6E5320}
+
+.bpd-low{display:flex;flex-direction:column;gap:10px;padding:16px 18px;margin-bottom:16px;border-radius:20px;background:linear-gradient(135deg,#FFF8EA,#F8E7C4);border:1px solid #E2C48A;box-shadow:0 14px 30px -20px #A07A3a99}
+.bpd-low-h{display:flex;gap:12px;align-items:center}.bpd-low-h b{display:block;font-size:17px;color:#4A2E0E}.bpd-low-h small{color:#6E5320;font-size:13px}
+.bpd-low-ic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#B8862F,#E0A93C)}
+.bpd-low ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bpd-low li{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:#ffffffaa;font-size:14px}.bpd-low li span{font-weight:700;color:#30272D}.bpd-low li em{font-style:normal;color:#9B2C20;font-weight:700;font-size:13px}
+.bpd-low-act{display:flex;flex-wrap:wrap;gap:8px}.bpd-low-act button{min-height:42px;padding:6px 16px;border-radius:999px;border:1px solid #C9A46A;background:#fff;color:#4A2E0E;font-weight:800;cursor:pointer;font-family:inherit}
+.bpd-low-act .buy{border-color:#3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F)}
+.bpd-fact{display:flex;flex-direction:column;gap:12px;padding:18px;margin-bottom:16px;border-radius:20px;background:var(--bp-bg-ffffff,#fff);border:1px solid var(--bp-line-eae3e7,#EAE3E7);box-shadow:0 14px 34px -22px #5E1A3866}
+.bpd-fact .bpd-card-head h2{margin:0}
+.bp-low-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,#FFF8EA,#F8E7C4);border:1px solid #E2C48A;color:#4A2E0E;font-size:14px}
+.bp-low-strip b{flex:1;min-width:180px}.bp-low-strip button{min-height:34px;padding:4px 12px;border-radius:999px;border:1px solid #C9A46A;background:#fff;color:#4A2E0E;font-weight:800;cursor:pointer;font-family:inherit}
+.bp-low-strip button.x{border:none;background:none;font-size:18px;padding:0 6px}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1974,7 +1987,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <p v-if="v.planPick.err" class="bp-pp-err" role="alert">{{ v.planPick.err }}</p>
 </div></div>
 
-<main style="max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px"><template v-if="v.tabMaterials || v.libShow">
+<main style="max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px"><div v-if="v.lowAll.length &amp;&amp; !v.lowHidden &amp;&amp; !v.tabDash &amp;&amp; !v.tabMaterials &amp;&amp; !v.libShow" class="bp-low-strip" role="status"><span aria-hidden="true">⚠️</span><b>Заканчиваются: {{ v.lowNames }}</b><button type="button" @click="v.toMaterials">Посмотреть</button><button type="button" class="x" aria-label="Скрыть до завтра" @click="v.lowHide">×</button></div><template v-if="v.tabMaterials || v.libShow">
 <div :role="v.tabMaterials ? 'region' : 'dialog'" :aria-modal="v.tabMaterials ? null : 'true'" :class="{'bp-materials-page':v.tabMaterials}" aria-label="Мои материалы" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 65; overflow-y: auto; background: var(--bp-bg-faf9f8,#FAF9F8); display: flex; flex-direction: column; gap: 14px; padding: 0 max(16px, calc((100vw - 1100px) / 2)) 40px">
 <div style="position: sticky; top: 0; z-index: 2; margin: 0 -4px; background: var(--bp-bg-f7f0f4,#F7F0F4); color: var(--bp-text-30272d,#30272D); border-radius: 0 0 16px 16px; padding: 10px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 3px 14px rgba(58, 38, 48, 0.045)">
 <div style="display: flex; flex-direction: column; gap: 2px; max-width: 560px">
@@ -2072,6 +2085,13 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 
 <template v-if="v.tabDash"><div class="bp-dash bpd">
 <div class="bpd-head"><div><h1>Здравствуйте{{ v.dashboard.who ? ', ' + v.dashboard.who : '' }}!</h1><p>С возвращением. Вот как идут дела.</p></div><div class="bpd-user"><span class="bpd-avatar">{{ v.dashboard.whoInitial }}</span><span><b>{{ v.dashboard.who || 'Мастер' }}</b><small>{{ v.planName }}</small></span></div></div>
+<div v-if="v.lowAll.length" class="bpd-low"><div class="bpd-low-h"><span class="bpd-low-ic">!</span><div><b>Заканчиваются материалы</b><small>Пора докупить, чтобы хватило на клиентов</small></div></div>
+<ul><li v-for="l in v.lowAll" :key="l.name"><span>{{ l.name }}</span><em>{{ l.text }}</em></li></ul>
+<div class="bpd-low-act"><button type="button" class="buy" @click="v.lowTake">Купила — записать расход</button><button type="button" @click="v.toMaterials">Открыть материалы</button></div></div>
+<section class="bpd-fact"><div class="bpd-card-head"><h2>Деньги {{ v.dashboard.rangeLabel }}</h2><button type="button" class="bp-text-btn" @click="v.dashboard.toFinance">Все операции →</button></div>
+<div class="bp-fin-sum"><div class="in"><small>Пришло</small><b>+ {{ v.dashboard.factIn }}</b></div><div class="out"><small>Потрачено</small><b>− {{ v.dashboard.factOut }}</b></div><div class="net" :class="{neg: !v.dashboard.factPos}"><small>{{ v.dashboard.factPos ? 'В плюсе' : 'В минусе' }}</small><b>{{ v.dashboard.factNet }}</b></div></div>
+<div v-if="v.dashboard.factTop.length" class="bpd-fact-cats"><div v-for="c in v.dashboard.factTop" :key="c.name" class="bpd-vrow"><div><span>{{ c.name }}</span><b>{{ c.sum }}</b></div><div class="bpd-track"><span :style="{width: c.w, background: '#B23A2B'}"></span></div></div></div>
+<p v-else class="bpd-note">Расходы добавляйте во вкладке «Доходы» → «− Расход».</p></section>
 <div class="bpd-grid">
 <section class="bpd-card bpd-fin"><div class="bpd-card-head"><h2>Финансовая аналитика</h2><div class="bpd-seg"><button type="button" :class="{on: v.dashboard.range===7}" @click="v.dashboard.setWeek">Неделя</button><button type="button" :class="{on: v.dashboard.range===30}" @click="v.dashboard.setMonth">Месяц</button></div></div>
 <div class="bpd-legend"><span><i style="background:#8E2F56"></i>Доход</span><span><i style="background:var(--bp-bg-e6a9c3,#E6A9C3)"></i>Расходы</span><span v-if="v.dashboard.tInc !== v.dashboard.tProfit || v.dashboard.chartMax.indexOf('1 ') !== 0" class="bpd-max">макс. {{ v.dashboard.chartMax }}</span></div>
@@ -2467,7 +2487,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-if="v.fin.isMats">
 <div class="bp-fin-items">
 <div v-for="(it, i) in v.fin.itemRows" :key="'it' + i" class="bp-fin-item"><span class="n">{{ i + 1 }}</span>
-<select data-i="mat" aria-label="Материал"><option value="">Выберите материал</option><option v-for="m in v.fin.matOpts" :key="m" :value="m">{{ m }}</option></select>
+<select data-i="mat" aria-label="Материал" :value="v.fin.pre(i)"><option value="">Выберите материал</option><option v-for="m in v.fin.matOpts" :key="m" :value="m">{{ m }}</option></select>
 <label>Упак.<input data-i="packs" type="number" inputmode="decimal" min="0" placeholder="1"></label><label>Сумма<input data-i="sum" type="number" inputmode="decimal" min="0" placeholder="0" @input="v.fin.recalc($event)"></label>
 <button v-if="v.fin.itemRows.length > 1" type="button" class="bp-am-x" :aria-label="'Убрать позицию ' + (i + 1)" @click="v.fin.delItem(i, $event)">×</button></div>
 </div>
@@ -3325,7 +3345,9 @@ var perClient = function (k) { var a = usage[k]; if (!a || !a.length) { return 0
 var fmtN = function (x) { var f = x < 1 ? 100 : 10; return (Math.round(x * f) / f).toLocaleString('ru-RU'); };
 var stockInfo = function (k, e) {
   if (!e || e.stock === '' || e.stock == null) { return null; }
-  var stk = bpcNum(e.stock); var pk = bpcNum(e.pack); var pc = perClient(k);
+  if (e.wear) { return null; }
+  var stk = bpcNum(e.stock); var pk = bpcNum(e.pack); var pc = perClient(k) || bpcNum(e.use);
+  if (!(pc > 0)) { niches.forEach(function (n) { var src = (L.BPC_CATS && L.BPC_CATS[n.id]) || []; src.forEach(function (g) { g[1].forEach(function (it) { if (!(pc > 0) && it[0].toLowerCase() === k) { pc = bpcNum(it[2]); } }); }); }); }
   var clients = pk > 0 && pc > 0 ? Math.floor(stk * pk / pc) : null;
   var low = stk <= 0.2 || (clients != null && clients <= 5);
   var txt = 'Осталось ' + fmtN(stk) + ' уп.' + (clients != null ? ' — хватит примерно на ' + clients + ' кл.' : '');
@@ -3338,6 +3360,7 @@ Object.keys(st.lib || {}).forEach(function (k) {
   lowList.push({ name: nm, text: si.text, refill: function () { setLib(nm, 'stock', String(Math.round((si.stk + 1) * 1000) / 1000), e.unit); } });
 });
 
+var lowTake = function () { var names = lowList.map(function (x) { return x.name; }); up({ tab: 'income', finForm: { type: 'out', cat: 'Материалы', date: st.today, n: Math.max(1, names.length), pre: names }, finErr: '' }); };
 var bpToday = (function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 var bpSharpNext = function (e) { if (!e || !e.sharp || !e.sharpLast || !(parseFloat(e.sharpEvery) > 0)) { return ''; } var d = new Date(e.sharpLast + 'T12:00:00'); var n = parseFloat(e.sharpEvery); if ((e.sharpUnit || 'мес') === 'нед') { d.setDate(d.getDate() + Math.round(n * 7)); } else { d.setMonth(d.getMonth() + Math.round(n)); } return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 var bpFmtD = function (k) { if (!k) { return ''; } var p = k.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; };
@@ -3704,8 +3727,10 @@ var finCatsOut = ['Материалы', 'Аренда', 'Коммунальны�
 var finCatsIn = ['Услуга без записи', 'Продажа товара', 'Чаевые', 'Другое'];
 var ff = st.finForm || null;
 var finMatOpts = []; niches.forEach(function (n) { var src = (L.BPC_CATS && L.BPC_CATS[n.id]) ? L.BPC_CATS[n.id] : []; src.forEach(function (g) { g[1].forEach(function (it) { if (finMatOpts.indexOf(it[0]) < 0 && (st.lib[it[0].toLowerCase()] || {}).on) { finMatOpts.push(it[0]); } }); }); });
+(ff && ff.pre || []).forEach(function (nm) { if (!finMatOpts.some(function (x) { return x.toLowerCase() === nm.toLowerCase(); })) { finMatOpts.push(nm); } });
+if (ff && ff.pre) { ff = Object.assign({}, ff, { pre: ff.pre.map(function (nm) { return finMatOpts.filter(function (x) { return x.toLowerCase() === nm.toLowerCase(); })[0] || nm; }) }); }
 var fin; fin = { inSum: money(finIn), outSum: money(finOut), net: money(finIn - finOut), netPos: finIn - finOut >= 0, rows: finRows.map(function (r0) { return { items: r0.items || [], id: r0.id, inc: r0.type === 'in', date: bpcLabel(r0.date), title: r0.title, cat: r0.cat, sum: (r0.type === 'in' ? '+ ' : '− ') + money(r0.sum), auto: r0.auto, remove: r0.remove }; }), empty: !finRows.length,
-  form: ff, isOut: !!(ff && ff.type === 'out'), isMats: !!(ff && ff.type === 'out' && ff.cat === 'Материалы'), itemRows: ff && ff.n ? new Array(ff.n).fill(0) : [0],
+  form: ff, isOut: !!(ff && ff.type === 'out'), isMats: !!(ff && ff.type === 'out' && ff.cat === 'Материалы'), itemRows: ff && ff.n ? new Array(ff.n).fill(0) : [0], pre: function (i) { return ff && ff.pre && ff.pre[i] ? ff.pre[i] : ''; },
   recalc: function (e) { var box = e.target.closest('.bp-fin-form'); var t = 0; box.querySelectorAll('[data-i=sum]').forEach(function (i) { t += bpcNum(i.value); }); var el = box.querySelector('[data-total]'); if (el) { el.textContent = (Math.round(t * 100) / 100).toLocaleString('ru-RU') + ' ' + cur; } },
   addItem: function () { var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.n = (ff.n || 1) + 1; up({ finForm: o }); },
   delItem: function (i, e) { var box = e.target.closest('.bp-fin-form'); var rows = box.querySelectorAll('.bp-fin-item'); var keep = []; rows.forEach(function (rw, j) { if (j !== i) { keep.push([rw.querySelector('[data-i=mat]').value, rw.querySelector('[data-i=packs]').value, rw.querySelector('[data-i=sum]').value]); } }); var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.n = keep.length; up({ finForm: o }); setTimeout(function () { var rr = document.querySelectorAll('.bp-fin-item'); keep.forEach(function (kv, j) { if (rr[j]) { rr[j].querySelector('[data-i=mat]').value = kv[0]; rr[j].querySelector('[data-i=packs]').value = kv[1]; rr[j].querySelector('[data-i=sum]').value = kv[2]; } }); var ev = rr[0] && rr[0].querySelector('[data-i=sum]'); if (ev) { fin.recalc({ target: ev }); } }, 30); }, cats: ff ? (ff.type === 'out' ? finCatsOut : finCatsIn) : [], matOpts: finMatOpts, err: st.finErr || '',
@@ -3745,6 +3770,8 @@ var dashboard = {total:money(dashTotal),profit:money(dashProfit),cost:money(dash
   var sum = function (arr) { return arr.reduce(function (t, x) { return t + x; }, 0); };
   var prevKeys = Array.from({ length: range }, function (_, i) { return bpcKey(bpcAdd(bpcParse(prevFrom), i)); });
   var pInc = sum(incOf(prevKeys)), pCst = sum(costOf(prevKeys)), tInc = sum(inc), tCst = sum(cst);
+  var factIn = sum(inc), factOut = 0, factCats = {}; (st.fin || []).forEach(function (f) { if (f.date >= curFrom && f.date <= st.today) { var v1 = bpcNum(f.sum); if (f.type === 'in') { factIn += v1; } else { factOut += v1; factCats[f.cat] = (factCats[f.cat] || 0) + v1; } } });
+  var factTop = Object.keys(factCats).sort(function (a, b) { return factCats[b] - factCats[a]; }).slice(0, 4).map(function (k) { return { name: k, sum: money(factCats[k]), w: Math.max(6, Math.round(factCats[k] / (factOut || 1) * 100)) + '%' }; });
   var delta = function (now, before) { if (!before) { return now ? '+100%' : '0%'; } var d = Math.round((now - before) / before * 100); return (d > 0 ? '+' : '') + d + '%'; };
   var W = 400, H = 150, top = 14, bot = 128;
   var mx = Math.max.apply(null, [1].concat(inc, cst));
@@ -3782,7 +3809,7 @@ var dashboard = {total:money(dashTotal),profit:money(dashProfit),cost:money(dash
   var sched = svcNames.map(function (sv, r) { var key = active.id + '|' + sv.id; return { name: sv.name, color: colors[r % colors.length], cells: nextKeys.map(function (k) { return appts.some(function (a) { return a.date === k && (a.svc === key || self.svcOf(a.svc).name === sv.name); }); }) }; });
   var todayList = appts.filter(function (a) { return a.date === st.today; }).sort(function (a, b) { return a.time.localeCompare(b.time); }).map(function (a) { return { id: a.id, client: nameOf(a.clientId), initial: nameOf(a.clientId).slice(0, 1), service: self.svcOf(a.svc).name, time: a.time, done: a.done, open: function () { up({ tab: 'appts', day: a.date, sphere:a.svc.split('|')[0] }); } }; });
   var who = ''; try { var acc0 = bpAccounts()[self.props.email]; who = acc0 && acc0.name ? acc0.name : ''; } catch (e) {}
-  Object.assign(dashboard, {
+  Object.assign(dashboard, { factIn: money(factIn), factOut: money(factOut), factNet: money(factIn - factOut), factPos: factIn - factOut >= 0, factTop: factTop, toFinance: function () { up({ tab: 'income' }); },
     who: who, whoInitial: (who || 'М').slice(0, 1).toUpperCase(),
     range: range, setWeek: function () { up({ dashRange: 'week' }); }, setMonth: function () { up({ dashRange: 'month' }); },
     incLine: incLine, incArea: incLine ? incLine + ' L' + (W - 10) + ',' + bot + ' L10,' + bot + ' Z' : '', cstLine: cstLine, chartMax: money(mx), xLabels: xLabels,
@@ -3957,6 +3984,7 @@ return {
   week: week, dayTitle: st.day === st.today ? 'Сегодня' : bpcLabel(st.day), dayAppts: dayAppts, noDayAppts: dayAppts.length === 0,
   aform: { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }, aformRec: aformRec > 0 ? String(aformRec) : '0', aformPriceShown: aformPriceShown, aformOwnSet: aformOwn > 0, aformCost: aformCalc ? money(aformCalc.cost) : '—', aformCostNote: aformCalc ? (aformCalc.mats > 0 ? 'время + материалы' : 'пока только время — добавьте материалы') : '', aformLoss: !!(aformCalc && aformPriceNum > 0 && aformPriceNum < aformCalc.cost), aformError: st.aformError,
   clientOptions: clients.map(function (c) { return { id: c.id, name: c.name }; }), svcOptions: svcOptions,
+  lowAll: lowList, lowTake: lowTake, lowNames: lowList.map(function (x) { return x.name; }).slice(0, 3).join(', ') + (lowList.length > 3 ? ' и ещё ' + (lowList.length - 3) : ''), lowHidden: st.lowHide === st.today, lowHide: function () { up({ lowHide: st.today }); }, toMaterials: function () { up({ tab: 'materials' }); },
   fin: fin, periods: periods, inc: { total: money(total), profit: money(prof), count: inPeriod.length, avg: money(inPeriod.length ? total / inPeriod.length : 0), bars: bars, empty: bars.length === 0 },
   sharpList: sharpList, hasSharp: sharpList.length > 0, lowList: lowList, hasLow: lowList.length > 0, noLow: lowList.length === 0, lowCount: lowList.length, toRemind: function () { up({ tab: 'remind', libShow: false }); },
   tomorrow: tomorrow, noTomorrow: tomorrow.length === 0, dueList: dueList, noDue: dueList.length === 0,
