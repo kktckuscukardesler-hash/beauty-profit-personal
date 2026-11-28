@@ -1213,6 +1213,15 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-fin-row.in .ic{background:#EAF6EC;color:#1C6B30}
 .bp-fin-row .tx{flex:1;min-width:0;display:flex;flex-direction:column}.bp-fin-row .tx b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bp-fin-row .tx small{font-size:12px;color:var(--bp-text-776a71,#776A71)}
 .bp-fin-row .sm{font-weight:800;white-space:nowrap;color:#9B2C20}.bp-fin-row.in .sm{color:#1C6B30}
+
+.bp-fin-items{display:flex;flex-direction:column;gap:8px}
+.bp-fin-item{display:grid;grid-template-columns:24px 1fr 70px 90px auto;gap:6px;align-items:end}
+.bp-fin-item .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#8E2F56;color:#fff;font-size:12px;font-weight:800;align-self:center}
+.bp-fin-item select{min-height:44px}
+@media (max-width:520px){.bp-fin-item{grid-template-columns:24px 1fr 1fr auto}.bp-fin-item select{grid-column:2/-1}.bp-fin-item label:first-of-type{grid-column:2}}
+.bp-fin-more{align-self:flex-start;min-height:40px;padding:6px 16px;border-radius:999px;border:1px dashed #C9A46A;background:#fff;color:#8E2F56;font-weight:800;cursor:pointer;font-family:inherit}
+.bp-fin-total{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:#FDF1EF;color:#9B2C20;font-weight:700}.bp-fin-total b{font-size:18px}
+.bp-fin-row .tx small.it{color:#6E5320}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2455,15 +2464,26 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div v-if="v.fin.form" class="bp-fin-form bp-mode-pane">
 <div class="bp-cli-new-h"><b>{{ v.fin.isOut ? 'Новый расход' : 'Новый доход' }}</b><button type="button" class="bp-cli-back" @click="v.fin.close">Отмена</button></div>
 <div class="bp-fin-cats"><button v-for="c in v.fin.cats" :key="c" type="button" :aria-pressed="c === v.fin.form.cat" @click="v.fin.setCat(c)">{{ c }}</button></div>
-<div class="bp-cli-row"><label>Сумма, {{ v.set.cur }}<input data-f="sum" type="number" inputmode="decimal" min="0" placeholder="0"></label><label>Дата<input data-f="date" type="date" :value="v.fin.form.date"></label></div>
-<template v-if="v.fin.isOut &amp;&amp; v.fin.form.cat === 'Материалы'"><div class="bp-cli-row"><label>Какой материал<select data-f="mat"><option value="">— не указывать —</option><option v-for="m in v.fin.matOpts" :key="m" :value="m">{{ m }}</option></select></label><label>Упаковок<input data-f="packs" type="number" inputmode="decimal" min="0" placeholder="0"></label></div><small class="bp-fin-hint">Если укажете материал и упаковки — они добавятся на склад в «Материалах».</small></template>
+<template v-if="v.fin.isMats">
+<div class="bp-fin-items">
+<div v-for="(it, i) in v.fin.itemRows" :key="'it' + i" class="bp-fin-item"><span class="n">{{ i + 1 }}</span>
+<select data-i="mat" aria-label="Материал"><option value="">Выберите материал</option><option v-for="m in v.fin.matOpts" :key="m" :value="m">{{ m }}</option></select>
+<label>Упак.<input data-i="packs" type="number" inputmode="decimal" min="0" placeholder="1"></label><label>Сумма<input data-i="sum" type="number" inputmode="decimal" min="0" placeholder="0" @input="v.fin.recalc($event)"></label>
+<button v-if="v.fin.itemRows.length > 1" type="button" class="bp-am-x" :aria-label="'Убрать позицию ' + (i + 1)" @click="v.fin.delItem(i, $event)">×</button></div>
+</div>
+<button type="button" class="bp-fin-more" @click="v.fin.addItem($event)">+ Ещё материал</button>
+<div class="bp-fin-total"><span>Итого за покупку</span><b data-total>0 {{ v.set.cur }}</b></div>
+<small class="bp-fin-hint">Упаковки добавятся на склад в «Материалах».</small>
+<label>Дата<input data-f="date" type="date" :value="v.fin.form.date"></label>
+</template>
+<div v-else class="bp-cli-row"><label>Сумма, {{ v.set.cur }}<input data-f="sum" type="number" inputmode="decimal" min="0" placeholder="0"></label><label>Дата<input data-f="date" type="date" :value="v.fin.form.date"></label></div>
 <label>Комментарий<input data-f="note" maxlength="120" :placeholder="v.fin.isOut ? 'Например: клей, патчи, аренда за декабрь' : 'Например: продала уходовое масло'"></label>
 <p v-if="v.fin.err" class="bp-cli-err">{{ v.fin.err }}</p>
 <button type="button" class="bp-cli-save" @click="v.fin.save($event)">Сохранить</button>
 </div>
 <div class="bp-fin-list"><h3>Операции за период</h3>
 <p v-if="v.fin.empty" class="bp-salon-hint">Пока пусто. Доходы от выполненных записей появятся здесь сами, а покупки и другие траты добавляйте кнопкой «− Расход».</p>
-<div v-for="r in v.fin.rows" :key="r.id" class="bp-fin-row" :class="{in: r.inc}"><span class="ic">{{ r.inc ? '+' : '−' }}</span><span class="tx"><b>{{ r.title }}</b><small>{{ r.date }} · {{ r.cat }}</small></span><span class="sm">{{ r.sum }}</span><button v-if="!r.auto" type="button" class="bp-am-x" :aria-label="'Удалить ' + r.title" @click="r.remove">×</button></div>
+<div v-for="r in v.fin.rows" :key="r.id" class="bp-fin-row" :class="{in: r.inc}"><span class="ic">{{ r.inc ? '+' : '−' }}</span><span class="tx"><b>{{ r.title }}</b><small>{{ r.date }} · {{ r.cat }}</small><small v-for="(x, j) in r.items" :key="j" class="it">• {{ x }}</small></span><span class="sm">{{ r.sum }}</span><button v-if="!r.auto" type="button" class="bp-am-x" :aria-label="'Удалить ' + r.title" @click="r.remove">×</button></div>
 </div>
 </section>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
@@ -3677,20 +3697,28 @@ var maxSum = 0; Object.keys(by).forEach(function (k) { if (by[k].sum > maxSum) {
 var bars = Object.keys(by).sort(function (a, b) { return by[b].sum - by[a].sum; }).map(function (k) { return { name: k, sum: money(by[k].sum), count: by[k].count, w: Math.max(4, Math.round(by[k].sum / maxSum * 100)) + '%' }; });
 var finRows = [], finIn = 0, finOut = 0;
 st.appts.forEach(function (a) { if (a.done && a.date >= from && a.date <= st.today) { var pz = bpcNum(a.price); finIn += pz; finRows.push({ id: 'ap' + a.id, type: 'in', date: a.date, title: nameOf(a.clientId) + ' · ' + self.svcOf(a.svc).name, cat: 'Запись', sum: pz, auto: true }); } });
-(st.fin || []).forEach(function (f) { if (f.date >= from && f.date <= st.today) { var v0 = bpcNum(f.sum); if (f.type === 'in') { finIn += v0; } else { finOut += v0; } finRows.push({ id: f.id, type: f.type, date: f.date, title: f.note || f.cat, cat: f.cat + (f.mat ? ' · ' + f.mat + (f.packs ? ' × ' + f.packs + ' уп.' : '') : ''), sum: v0, auto: false,
-  remove: function () { var lb = null; if (f.mat && bpcNum(f.packs) > 0) { var mk = f.mat.toLowerCase(); lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); if (lb[mk]) { var ne = {}; Object.keys(lb[mk]).forEach(function (x) { ne[x] = lb[mk][x]; }); ne.stock = String(Math.max(0, bpcNum(ne.stock) - bpcNum(f.packs))); lb[mk] = ne; } } var o = { fin: (st.fin || []).filter(function (x) { return x.id !== f.id; }) }; if (lb) { o.lib = lb; } up(o); } }); } });
+(st.fin || []).forEach(function (f) { if (f.date >= from && f.date <= st.today) { var v0 = bpcNum(f.sum); if (f.type === 'in') { finIn += v0; } else { finOut += v0; } var fItems = f.items || (f.mat ? [{ mat: f.mat, packs: f.packs, sum: v0 }] : []); finRows.push({ id: f.id, type: f.type, date: f.date, title: f.note || (fItems.length ? fItems.map(function (x) { return x.mat; }).filter(Boolean).join(', ') : f.cat), cat: f.cat + (fItems.length ? ' · ' + fItems.length + ' поз.' : ''), items: fItems.map(function (x) { return (x.mat || 'Материал') + (x.packs ? ' × ' + x.packs + ' уп.' : '') + (x.sum ? ' — ' + money(x.sum) : ''); }), sum: v0, auto: false,
+  remove: function () { var lb = null; fItems.forEach(function (it) { if (!it.mat || !(bpcNum(it.packs) > 0)) { return; } var mk = it.mat.toLowerCase(); if (!lb) { lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); } if (lb[mk]) { var ne = {}; Object.keys(lb[mk]).forEach(function (x) { ne[x] = lb[mk][x]; }); ne.stock = String(Math.max(0, bpcNum(ne.stock) - bpcNum(it.packs))); lb[mk] = ne; } }); var o = { fin: (st.fin || []).filter(function (x) { return x.id !== f.id; }) }; if (lb) { o.lib = lb; } up(o); } }); } });
 finRows.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
 var finCatsOut = ['Материалы', 'Аренда', 'Коммунальные услуги', 'Реклама', 'Инструменты', 'Обучение', 'Налоги', 'Другое'];
 var finCatsIn = ['Услуга без записи', 'Продажа товара', 'Чаевые', 'Другое'];
 var ff = st.finForm || null;
 var finMatOpts = []; niches.forEach(function (n) { var src = (L.BPC_CATS && L.BPC_CATS[n.id]) ? L.BPC_CATS[n.id] : []; src.forEach(function (g) { g[1].forEach(function (it) { if (finMatOpts.indexOf(it[0]) < 0 && (st.lib[it[0].toLowerCase()] || {}).on) { finMatOpts.push(it[0]); } }); }); });
-var fin = { inSum: money(finIn), outSum: money(finOut), net: money(finIn - finOut), netPos: finIn - finOut >= 0, rows: finRows.map(function (r0) { return { id: r0.id, inc: r0.type === 'in', date: bpcLabel(r0.date), title: r0.title, cat: r0.cat, sum: (r0.type === 'in' ? '+ ' : '− ') + money(r0.sum), auto: r0.auto, remove: r0.remove }; }), empty: !finRows.length,
-  form: ff, isOut: !!(ff && ff.type === 'out'), cats: ff ? (ff.type === 'out' ? finCatsOut : finCatsIn) : [], matOpts: finMatOpts, err: st.finErr || '',
+var fin; fin = { inSum: money(finIn), outSum: money(finOut), net: money(finIn - finOut), netPos: finIn - finOut >= 0, rows: finRows.map(function (r0) { return { items: r0.items || [], id: r0.id, inc: r0.type === 'in', date: bpcLabel(r0.date), title: r0.title, cat: r0.cat, sum: (r0.type === 'in' ? '+ ' : '− ') + money(r0.sum), auto: r0.auto, remove: r0.remove }; }), empty: !finRows.length,
+  form: ff, isOut: !!(ff && ff.type === 'out'), isMats: !!(ff && ff.type === 'out' && ff.cat === 'Материалы'), itemRows: ff && ff.n ? new Array(ff.n).fill(0) : [0],
+  recalc: function (e) { var box = e.target.closest('.bp-fin-form'); var t = 0; box.querySelectorAll('[data-i=sum]').forEach(function (i) { t += bpcNum(i.value); }); var el = box.querySelector('[data-total]'); if (el) { el.textContent = (Math.round(t * 100) / 100).toLocaleString('ru-RU') + ' ' + cur; } },
+  addItem: function () { var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.n = (ff.n || 1) + 1; up({ finForm: o }); },
+  delItem: function (i, e) { var box = e.target.closest('.bp-fin-form'); var rows = box.querySelectorAll('.bp-fin-item'); var keep = []; rows.forEach(function (rw, j) { if (j !== i) { keep.push([rw.querySelector('[data-i=mat]').value, rw.querySelector('[data-i=packs]').value, rw.querySelector('[data-i=sum]').value]); } }); var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.n = keep.length; up({ finForm: o }); setTimeout(function () { var rr = document.querySelectorAll('.bp-fin-item'); keep.forEach(function (kv, j) { if (rr[j]) { rr[j].querySelector('[data-i=mat]').value = kv[0]; rr[j].querySelector('[data-i=packs]').value = kv[1]; rr[j].querySelector('[data-i=sum]').value = kv[2]; } }); var ev = rr[0] && rr[0].querySelector('[data-i=sum]'); if (ev) { fin.recalc({ target: ev }); } }, 30); }, cats: ff ? (ff.type === 'out' ? finCatsOut : finCatsIn) : [], matOpts: finMatOpts, err: st.finErr || '',
   open: function (t) { up({ finForm: { type: t, cat: t === 'out' ? 'Материалы' : 'Услуга без записи', date: st.today }, finErr: '' }); }, close: function () { up({ finForm: null, finErr: '' }); },
   setCat: function (c) { var o = {}; Object.keys(ff).forEach(function (k) { o[k] = ff[k]; }); o.cat = c; up({ finForm: o }); },
-  save: function (e) { var box = e.target.closest('.bp-fin-form'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var sum = bpcNum(val('sum')); if (!(sum > 0)) { up({ finErr: 'Впишите сумму' }); return; }
-    var rec = { id: 'f' + Date.now(), type: ff.type, cat: ff.cat, sum: sum, date: val('date') || st.today, note: val('note') }; var o = {};
-    if (ff.type === 'out' && ff.cat === 'Материалы' && val('mat')) { rec.mat = val('mat'); var pk = bpcNum(val('packs')); if (pk > 0) { rec.packs = pk; var mk = rec.mat.toLowerCase(); var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var cur0 = lb[mk] || { on: true }; var ne = {}; Object.keys(cur0).forEach(function (x) { ne[x] = cur0[x]; }); ne.stock = String(bpcNum(ne.stock) + pk); lb[mk] = ne; o.lib = lb; } }
+  save: function (e) { var box = e.target.closest('.bp-fin-form'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; };
+    var rec = { id: 'f' + Date.now(), type: ff.type, cat: ff.cat, date: val('date') || st.today, note: val('note') }; var o = {};
+    if (ff.type === 'out' && ff.cat === 'Материалы') {
+      var items = []; box.querySelectorAll('.bp-fin-item').forEach(function (rw) { var m = rw.querySelector('[data-i=mat]').value; var pk = bpcNum(rw.querySelector('[data-i=packs]').value); var sm = bpcNum(rw.querySelector('[data-i=sum]').value); if (m || sm > 0) { items.push({ mat: m, packs: pk > 0 ? pk : (m ? 1 : 0), sum: sm }); } });
+      var tot = items.reduce(function (t, x) { return t + x.sum; }, 0); if (!items.length || !(tot > 0)) { up({ finErr: 'Выберите материал и впишите сумму' }); return; }
+      rec.sum = tot; rec.items = items; var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; });
+      items.forEach(function (x) { if (!x.mat || !(x.packs > 0)) { return; } var mk = x.mat.toLowerCase(); var cur0 = lb[mk] || { on: true }; var ne = {}; Object.keys(cur0).forEach(function (y) { ne[y] = cur0[y]; }); ne.stock = String(bpcNum(ne.stock) + x.packs); lb[mk] = ne; }); o.lib = lb;
+    } else { var sum = bpcNum(val('sum')); if (!(sum > 0)) { up({ finErr: 'Впишите сумму' }); return; } rec.sum = sum; }
     o.fin = (st.fin || []).concat([rec]); o.finForm = null; o.finErr = ''; up(o); } };
 var periods = [['day', 'Сегодня'], ['week', 'Неделя'], ['month', 'Месяц']].map(function (p) { var on = st.period === p[0]; return { label: p[1], on: on, off: !on, pick: function () { up({ period: p[0] }); } }; });
 
