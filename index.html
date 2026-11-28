@@ -1071,6 +1071,20 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-cli-or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--bp-text-776a71,#776A71)}.bp-cli-or::before,.bp-cli-or::after{content:"";flex:1;height:1px;background:#E9D3A6}
 .bp-cli-del{min-height:40px;border-radius:999px;border:1px solid #E7B4B0;background:transparent;color:#9B2C20;font-weight:700;cursor:pointer;font-family:inherit}
 .bp-cli-delask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.bp-cli-delask button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid #D8CDD3;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.bp-cli-delask .yes{background:#9B2C20;border-color:#9B2C20;color:#fff}
+
+.bp-am-btn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit}
+.bp-am{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--bp-bg-fffdf8,#FFFCF6);border:1px solid #E9D3A6}
+.bp-am-h{display:flex;flex-direction:column;gap:2px}.bp-am-h small{font-size:12px;color:var(--bp-text-776a71,#776A71)}
+.bp-am-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 8px;font-size:14px;padding:8px 0;border-bottom:1px solid #F1E6D3}
+.bp-am-n{grid-column:1/-1;font-weight:700}
+.bp-am-row .bp-am-c{justify-self:end}
+.bp-am-q{display:inline-flex;align-items:center;gap:4px}.bp-am-q input{width:70px;min-height:38px;border-radius:10px;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);padding:0 8px;font-size:15px;text-align:right;background:var(--bp-bg-ffffff,#fff);color:inherit}.bp-am-q em{font-style:normal;font-size:12px;color:var(--bp-text-776a71,#776A71);min-width:22px}
+.bp-am-c{font-size:13px;font-weight:700;color:#6E5320;min-width:44px;text-align:right}
+.bp-am-x{width:30px;height:30px;border-radius:50%;border:1px solid var(--bp-line-d8cdd3,#D8CDD3);background:var(--bp-bg-ffffff,#fff);color:#9B2C20;cursor:pointer}
+.bp-am-empty{margin:0;font-size:13px;color:var(--bp-text-776a71,#776A71)}
+.bp-am-add{min-height:42px;border-radius:12px;border:1px dashed #C9A46A;padding:0 10px;font-size:14px;background:var(--bp-bg-ffffff,#fff);color:#8E2F56;font-weight:700}
+.bp-am-f{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding-top:6px;border-top:1px dashed #E9D3A6}
+.bp-am-f button{border:none;background:none;color:#8E2F56;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:underline}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2175,6 +2189,14 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #1C6B30; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">Отметить выполненной</button>
 </template>
 <button type="button" aria-label="Удалить запись" @click="a.remove" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--bp-bg-f7f1f4,#F7F1F4); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#776A71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"></path></svg></button>
+<button type="button" class="bp-am-btn" :aria-expanded="a.matOpen ? 'true' : 'false'" @click="a.matToggle">Материалы · {{ a.matCount }}<template v-if="a.matEdited"> ✓</template></button>
+<div v-if="a.matOpen" class="bp-am">
+<div class="bp-am-h"><b>Материалы для этого клиента</b><small>{{ a.done ? 'Склад пересчитается по этим количествам' : 'Отметьте запись выполненной — материалы спишутся со склада' }}</small></div>
+<div v-for="m in a.matRows" :key="m.name" class="bp-am-row"><span class="bp-am-n">{{ m.name }}</span><span class="bp-am-q"><input type="number" inputmode="decimal" min="0" step="any" :value="m.use" @change="m.setUse" :aria-label="'Сколько ушло: ' + m.name"><em>{{ m.unit }}</em></span><span class="bp-am-c">{{ m.cost }}</span><button type="button" class="bp-am-x" :aria-label="'Убрать ' + m.name" @click="m.remove">×</button></div>
+<p v-if="!a.matRows.length" class="bp-am-empty">Материалов нет — добавьте ниже</p>
+<select v-if="a.matAddOpts.length" class="bp-am-add" @change="a.matAdd"><option value="">+ Добавить материал из моих</option><option v-for="o in a.matAddOpts" :key="o.name" :value="o.name">{{ o.name }}</option></select>
+<div class="bp-am-f"><span>Материалы на эту процедуру: <b>{{ a.matTotal }}</b></span><button v-if="a.matEdited" type="button" @click="a.matReset">Вернуть как в услуге</button></div>
+</div>
 </div>
 </template>
 <template v-if="v.noDayAppts">
@@ -3099,13 +3121,13 @@ Object.keys(st.lib || {}).forEach(function (k) {
   sharpList.push({ name: nm, text: days < 0 ? 'Пора заточить — срок прошёл ' + bpFmtD(nx) : (days === 0 ? 'Пора заточить сегодня' : 'Заточка через ' + days + ' дн. (' + bpFmtD(nx) + ')'), done: function () { setLib(nm, 'sharpLast', bpToday, e.unit); } });
 });
 tabs.forEach(function (t) { if (t.label === 'Напоминания' && (lowList.length + sharpList.length)) { t.label = 'Напоминания · ' + (lowList.length + sharpList.length); } });
-var deduct = function (svcKey, sign, lb) {
-  self.matsFor(svcKey).forEach(function (m) {
+var deduct = function (svcKey, sign, lb, list) {
+  (list || self.matsFor(svcKey)).forEach(function (m) {
     var k = (m.name || '').trim().toLowerCase(); var e = lb[k];
     if (!e || e.stock === '' || e.stock == null) { return; }
     var pk = bpcNum(e.pack); if (pk <= 0) { return; }
     var nv = Math.max(0, bpcNum(e.stock) - sign * bpcNum(m.use) / pk);
-    lb[k] = { pack: e.pack, price: e.price, unit: e.unit, on: e.on, stock: String(Math.round(nv * 1000) / 1000) };
+    var ne = {}; Object.keys(e).forEach(function (x) { ne[x] = e[x]; }); ne.stock = String(Math.round(nv * 1000) / 1000); lb[k] = ne;
   });
 };
 
@@ -3390,8 +3412,21 @@ for (var i = 0; i < 7; i++) {
   })(bpcKey(bpcAdd(bpcParse(st.today), i)));
 }
 var dayAppts = sphereAppointments.filter(function (a) { return a.date === st.day; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).map(function (a) {
-  return { time: a.time, client: nameOf(a.clientId), service: self.svcOf(a.svc).name, price: money(a.price), done: a.done, notDone: !a.done,
-    toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
+  var curM = (a.mats || self.matsFor(a.svc)).map(function (m) { return { name: m.name, unit: m.unit, use: String(m.use) }; });
+  var saveM = function (nm) { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); if (a.done) { deduct(a.svc, -1, lb, curM); deduct(a.svc, 1, lb, nm); } up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.mats = nm; return y; }) }); };
+  var mCost = 0;
+  var mRows = curM.map(function (m, i) { var e = (st.lib || {})[(m.name || '').trim().toLowerCase()] || {}; var pk = bpcNum(e.pack), pr = bpcNum(e.price); var c = pk > 0 && pr > 0 ? pr / pk * bpcNum(m.use) : 0; mCost += c;
+    return { name: m.name, unit: m.unit || 'шт', use: m.use, cost: c > 0 ? money(c) : '—',
+      setUse: function (ev) { var nm = curM.map(function (x, j) { return j === i ? { name: x.name, unit: x.unit, use: String(ev.target.value) } : x; }); saveM(nm); },
+      remove: function () { saveM(curM.filter(function (x, j) { return j !== i; })); } }; });
+  var have = {}; curM.forEach(function (m) { have[(m.name || '').toLowerCase()] = 1; });
+  var addOpts = []; libSrc.forEach(function (g) { g[1].forEach(function (it) { var lk = it[0].toLowerCase(); if ((st.lib[lk] || {}).on && !have[lk]) { addOpts.push({ name: it[0], unit: it[1], use: it[2] }); } }); });
+  var mOpen = st.apptMatOpen === a.id;
+  return { id: a.id, matOpen: mOpen, matToggle: function () { up({ apptMatOpen: mOpen ? '' : a.id }); }, matRows: mRows, matTotal: money(mCost), matCount: curM.length, matEdited: !!a.mats,
+    matAddOpts: addOpts, matAdd: function (ev) { var o = addOpts.filter(function (x) { return x.name === ev.target.value; })[0]; ev.target.value = ''; if (!o) { return; } saveM(curM.concat([{ name: o.name, unit: o.unit, use: String(o.use || 1) }])); },
+    matReset: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); var def = self.matsFor(a.svc); if (a.done) { deduct(a.svc, -1, lb, curM); deduct(a.svc, 1, lb, def); } up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { if (k !== 'mats') { y[k] = x[k]; } }); return y; }) }); },
+    time: a.time, client: nameOf(a.clientId), service: self.svcOf(a.svc).name, price: money(a.price), done: a.done, notDone: !a.done,
+    toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb, a.mats); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
     remove: function () { up({ appts: st.appts.filter(function (x) { return x.id !== a.id; }) }); } };
 });
 var staff = st.staff || [];
