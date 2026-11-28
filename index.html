@@ -942,6 +942,32 @@ setBeautyTheme(initialTheme || (matchMedia('(prefers-color-scheme: dark)').match
 .bp-variant-editor summary::-webkit-details-marker{display:none}
 .bp-variant-editor[open]{flex-basis:100%}
 .bp-variant-editor input{width:min(100%,22rem);padding:10px 12px;border:1px solid;border-radius:12px;font-size:16px}
+</style><style>
+html[data-theme="dark"]{--ink:#fff3f8;--muted:#e1c9d6;--line:#79586c;--accent:#df97b6;--lx-plum:#ffc5de;--lx-ink:#fff3f8;--lx-line:#755466;--lx-gold:#f1d49e}
+html[data-theme="dark"] #app .bpc-cabinet{--soft:#513546;--paper:#2c212a}
+html[data-theme="dark"] #app .bpc-cabinet>header{background:#362631!important}
+html[data-theme="dark"] #app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background-color:#342530!important;color:#fff4f9!important;-webkit-text-fill-color:#fff4f9;border-color:#96788a!important;caret-color:#ffc8df}
+html[data-theme="dark"] #app ::placeholder{color:#d5baca!important;opacity:1}
+html[data-theme="dark"] #app .bp-set-head svg{stroke:#ffc4df}
+#app :is(button,a,input,summary,select,textarea):focus-visible{outline:3px solid #ce749c;outline-offset:2px}
+@media(max-width:760px){
+ #app .bpc-cabinet .bp-side nav[aria-label="Разделы"]{background:#412738!important;border-color:#86596f!important}
+ #app .bpc-cabinet .bp-side nav[aria-label="Разделы"] button{color:#fff2f8!important;border-color:transparent!important;background:transparent!important}
+ #app .bp-side nav button svg{color:inherit!important;stroke:currentColor}
+ #app .bp-side nav[aria-label="Разделы"] .bp-selection-glide{background:linear-gradient(125deg,#8a3c60,#93486c)}
+ #app .bpc-cabinet main,#app .bpc-cabinet main>div,#app .bp-top-actions{min-width:0;max-width:100%}
+ #app .bp-lc-line,#app .bp-top-actions{flex-wrap:wrap}
+ #app .bp-top-actions button{white-space:normal}
+}
+@media(max-width:480px){
+ #app .bpc-cabinet{--mobile-nav-row:44px;--mobile-nav-height:calc(96px + env(safe-area-inset-bottom,0px))}
+ #app .bpc-cabinet .bp-side nav[aria-label="Разделы"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--mobile-nav-row)}
+ #app .bpc-cabinet .bp-side nav[aria-label="Разделы"] button{font-size:12px!important;line-height:1.2}
+ #app .bp-pp-list{grid-template-columns:minmax(0,1fr)}
+}
+</style><style>
+html[data-theme="dark"] #app :is(.bp-panel,.bp-kpi,.bp-discount-presets button,.bp-profile-dialog button,.bp-photo-button i){background-color:#402d39;color:#fff1f8}
+html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-color:#fac4dd}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1348,7 +1374,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <nav style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: 15px; font-weight: 500">
 <a href="#how" style="text-decoration: none; color: var(--bp-text-554a50,#554A50)">Как работает</a>
 <a href="#faq" style="text-decoration: none; color: var(--bp-text-554a50,#554A50)">Вопросы</a>
-<button type="button" @click="v.openApp" :style="`font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid ${v.accent}; background: #FFFFFF; color: ${v.accent}; cursor: pointer`">Мой кабинет</button>
+<button type="button" @click="v.openApp" :style="`font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid ${v.accent}; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-8e2f56,${v.accent}); cursor: pointer`">Мой кабинет</button>
 <a href="#buy" :style="`text-decoration: none; background: ${v.accent}; color: #FFFFFF; padding: 12px 20px; border-radius: 999px; font-weight: 700`">Купить</a>
 </nav>
 </header>
@@ -1358,7 +1384,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
 <div style="font-family: Lato, Arial, sans-serif; font-weight: 700; font-size: 20px; color: var(--bp-text-30272d,#30272D)">{{ v.nicheTitle }}</div>
 <template v-if="v.hasChosen">
-<button type="button" @click="v.editChosen" :style="`font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 8px 4px; border: none; background: transparent; color: ${v.accent}; text-decoration: underline; cursor: pointer`">Изменить</button>
+<button type="button" @click="v.editChosen" :style="`font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 8px 4px; border: none; background: transparent; color: var(--bp-text-8e2f56,${v.accent}); text-decoration: underline; cursor: pointer`">Изменить</button>
 </template>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -1529,7 +1555,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <p style="margin: 0; font-size: 18px; line-height: 1.55; color: var(--bp-text-776a71,#776A71); max-width: 560px">15 минут на заполнение — и вы больше никогда не будете гадать с ценой.</p>
 <div style="width: 100%; margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; align-items: stretch">
 <template v-for="(p, $index) in v.plans">
-<div :style="`background: #FFFFFF; border: 1px solid ${p.border}; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px; color: #30272D; text-align: left`">
+<div :style="`background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid ${p.border}; border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 14px; color: var(--bp-text-30272d,#30272D); text-align: left`">
 <template v-if="p.hl">
 <span :style="`align-self: flex-start; background: ${v.accent}; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px`">Выгодно −33%</span>
 </template>
@@ -1565,7 +1591,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; align-items: stretch">
 <template v-for="(p, $index) in v.plans">
-<div :style="`background: #FFFFFF; border: 1px solid ${p.border}; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px; color: #30272D`">
+<div :style="`background: var(--bp-bg-ffffff,#FFFFFF); border: 1px solid ${p.border}; border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 12px; color: #30272D`">
 <template v-if="p.hl">
 <span :style="`align-self: flex-start; background: ${v.accent}; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px`">Выгодно −33%</span>
 </template>
@@ -1597,15 +1623,15 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" aria-label="Закрыть" @click="v.closeAll" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none; background: var(--bp-bg-f3e6ec,#F3E6EC); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#30272D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 </div>
 <template v-if="v.multi">
-<button type="button" @click="v.pickAll" :style="`align-self: flex-start; font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid ${v.accent}; background: #FFFFFF; color: ${v.accent}; cursor: pointer`">{{ v.pickAllLabel }}</button>
+<button type="button" @click="v.pickAll" :style="`align-self: flex-start; font-family: Lato, Arial, sans-serif; font-size: 15px; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid ${v.accent}; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-8e2f56,${v.accent}); cursor: pointer`">{{ v.pickAllLabel }}</button>
 </template>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
 <template v-for="(t, $index) in v.tiles">
 <template v-if="t.on">
-<button type="button" aria-pressed="true" @click="t.toggle" :style="`font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 64px; padding: 14px 18px; border-radius: 16px; border: 1px solid ${v.accent}; background: #F9F2F5; color: #30272D; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left`"><span>{{ t.label }}</span><span :style="`width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: ${v.accent}; display: flex; align-items: center; justify-content: center`"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></button>
+<button type="button" aria-pressed="true" @click="t.toggle" :style="`font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 64px; padding: 14px 18px; border-radius: 16px; border: 1px solid ${v.accent}; background: var(--bp-bg-f9f2f5,#F9F2F5); color: var(--bp-text-30272d,#30272D); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left`"><span>{{ t.label }}</span><span :style="`width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: ${v.accent}; display: flex; align-items: center; justify-content: center`"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span></button>
 </template>
 <template v-if="t.off">
-<button type="button" aria-pressed="false" @click="t.toggle" :style="`font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 64px; padding: 14px 18px; border-radius: 16px; border: 1px solid #E0D6DC; background: #FFFFFF; color: #30272D; cursor: ${t.cursor}; opacity: ${t.dim}; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left`"><span>{{ t.label }}</span><span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--bp-line-c9aab7,#C9AAB7); box-sizing: border-box"></span></button>
+<button type="button" aria-pressed="false" @click="t.toggle" :style="`font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 64px; padding: 14px 18px; border-radius: 16px; border: 1px solid #E0D6DC; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-30272d,#30272D); cursor: ${t.cursor}; opacity: ${t.dim}; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left`"><span>{{ t.label }}</span><span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--bp-line-c9aab7,#C9AAB7); box-sizing: border-box"></span></button>
 </template>
 </template>
 </div>
