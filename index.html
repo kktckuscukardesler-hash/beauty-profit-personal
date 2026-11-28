@@ -1741,8 +1741,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-sh-done" @click="it.sharpDone">Заточила сегодня</button>
 </div>
 </template>
-<label class="bp-reserve-check"><input type="checkbox" :checked="it.hasReserve" @change="it.onReserve"> В запасе есть</label>
-<div v-if="it.wear" class="bp-lc-stock"><span>В запасе</span><input type="number" inputmode="decimal" placeholder="0" :value="it.stock" @input="it.onStock" aria-label="В запасе"><span>шт</span><template v-if="it.stockLow"><em class="low">{{ it.stockText }}</em></template><template v-if="it.stockOk"><em>{{ it.stockText }}</em></template></div>
+<div class="bp-lc-stock"><span>В запасе</span><input type="number" min="0" step="1" inputmode="numeric" :value="it.reserveCount" @focus="$event.target.select()" @input="it.onReserveCount" aria-label="Количество в запасе"><span>{{ it.wear ? 'шт' : 'уп.' }}</span><em>{{ Number(it.reserveCount) > 0 ? 'Есть' : 'Нет' }}</em></div>
 </div>
 <div class="bp-pal-btns bp-dup-btns"><button v-if="it.isLastPalette" type="button" class="bp-pal-add" @click="it.addPalette">+ Ещё {{ it.name.replace(/\s+\d+$/, '').toLowerCase().startsWith('палетка') ? 'палетка' : 'такой же' }}</button><button v-if="it.isExtraPalette" type="button" class="bp-pal-del" @click="it.removePalette">Удалить</button></div>
 </template>
@@ -2961,7 +2960,12 @@ var libGroups = libSrc.map(function (g, gi) {
       onPack: function (ev) { setLib(it[0], 'pack', ev.target.value, unit); },
       onPrice: function (ev) { setLib(it[0], 'price', ev.target.value, unit); },
       onUnit: function (ev) { setLib(it[0], 'unit', ev.target.value, unit); },
-      hasReserve: !!e.hasReserve, onReserve: function (ev) { setLib(it[0], 'hasReserve', ev.target.checked, unit); },
+      get reserveCount() { return (this.wear ? e.stock : e.reserveCount) ?? (e.hasReserve ? 1 : 0); },
+      onReserveCount: function (ev) {
+        var value = ev.target.value;
+        if (value !== '' && (!Number.isSafeInteger(Number(value)) || Number(value) < 0)) { ev.target.value = ((e.wear != null ? e.wear : /износ/.test(k)) ? e.stock : e.reserveCount) ?? (e.hasReserve ? 1 : 0); return; }
+        setLib(it[0], (e.wear != null ? e.wear : /износ/.test(k)) ? 'stock' : 'reserveCount', value, unit);
+      },
       stock: e.stock == null ? '' : e.stock, onStock: function (ev) { setLib(it[0], 'stock', ev.target.value, unit); },
       params: (BP_MAT_PARAMS[bpBase(k)] || []).map(function (p) { return { id: p[0], label: p[1], opts: p[2], val: e[p[0]] || '', set: function (ev) { setLib(it[0], p[0], ev.target.value, unit); } }; }),
       paramText: (BP_MAT_PARAMS[bpBase(k)] || []).map(function (p) { return e[p[0]]; }).filter(Boolean).join(' · '),
