@@ -972,6 +972,10 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-online-entry{padding:20px;border-radius:20px;color:#fff4fa;background:linear-gradient(125deg,#713950,#352532)}
 .bp-online-entry h2{margin:0;color:#fff4fa!important}.bp-online-entry p{color:#f3dfeb;margin:8px 0 16px}.bp-online-entry div{display:flex;gap:8px;flex-wrap:wrap}
 .bp-online-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:#fff0f6;color:#632442!important;border-radius:12px;text-decoration:none;font-weight:700}.bp-online-entry a+a{background:#593045;color:#fff4fa!important;border:1px solid #c697ad}
+</style><style>
+.bp-online-entry .bp-format-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.bp-format-choice button{min-height:68px;padding:10px;border-radius:16px;background:#ffeff5;color:#632442;border:1px solid #e3b8cb;font:700 clamp(16px,3vw,20px)/1.2 system-ui;cursor:pointer}
+.bp-format-choice button+button{background:#663449;color:white}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -1949,8 +1953,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div style="display: flex; flex-direction: column; gap: 20px">
 <section class="bp-online-entry" aria-label="Онлайн-запись">
 <h2>Онлайн-запись</h2>
-<p>Попробуйте запись для одного мастера или салона. В деморежиме заявки сохраняются на этом устройстве.</p>
-<div><a href="./booking.html#master">Окна и заявки</a><a href="./booking.html">Форма клиента</a></div>
+<div class="bp-format-choice"><button type="button" @click="v.enterBooking('solo')">Работаю на себя</button><button type="button" @click="v.enterBooking('salon')">Салон</button></div>
 </section>
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px">
@@ -3365,6 +3368,15 @@ return {
   catClose: function () { up({ catOpen: false, catPicked: {}, catQ: '' }); },
   catSearch: function (e) { up({ catQ: e.target.value }); },
   catCustom: function () { var mm = {}; Object.keys(st.mats).forEach(function (k) { mm[k] = st.mats[k]; }); mm[key] = mats.concat([{ name: '', unit: 'шт', pack: '', hint: '1', price: '', use: '1' }]); up({ mats: mm, catOpen: false, catPicked: {}, catQ: '' }); },
+  enterBooking: function(mode) {
+    const catalog = niches.map(n => ({id:n.id,label:n.label,services:self.servicesOf(n.id).map(s => {
+      const key=n.id+'|'+s.id, calc=self.calc(key);
+      const own=bpcNum(st.prices[key]);
+      return {id:key,name:s.name,minutes:Math.round(calc.time*60),price:own>0?own:calc.rec,rec:calc.rec,currency:cur};
+    })}));
+    sessionStorage.setItem('bp-booking-catalog',JSON.stringify(catalog));
+    location.assign('./booking.html?mode='+mode);
+  },
   svcCards: svcCards, sphereLabel: active.label, addSvcGo: function () { svcApi.add(); }, pick: { openCard: openCardFor, ownDraft: st.ownDraft || '', setOwn: function (e) { up({ ownDraft: e.target.value }); }, ownGo: function () { var n = String(st.ownDraft || '').trim(); if (n) { openCardFor(n); } }, open: !!st.svcPick, groups: pickGroups, count: pickCount, show: pickApi.open, close: pickApi.close, add: pickApi.add, own: function () { up({ svcPick: false, svcPicked: {} }); svcApi.add(); } },
   svcPills: svcPills, svc: svcApi, svcName: curSvc ? curSvc.name : '', hasSvc: !!curSvc, noSvc: !curSvc, delAsk: !!st.delAsk && !!curSvc, notDelAsk: !st.delAsk && !!curSvc, svcTime: st.times[key] != null ? st.times[key] : String(r.time), matRows: matRows,
   res: { ready: r.mats > 0, tMin: money(r.tMin), tRec: money(r.tRec), mats: money(r.mats), over: money(r.over), cost: money(r.cost), min: money(r.min), rec: money(r.rec), myPrice: myPrice,
