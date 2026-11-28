@@ -919,7 +919,8 @@ function setBeautyTheme(theme){
 }
 let initialTheme;try{initialTheme=localStorage.getItem('bp-display-theme')}catch{}
 setBeautyTheme(initialTheme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
-</script></head>
+</script><style>.bp-reserve-check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.bp-reserve-check input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#983f68}</style>
+</head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
 <script>
@@ -1721,7 +1722,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <template v-if="!it.wear">
 <div class="bp-lc-line"><span>Упаковок</span><input type="number" inputmode="decimal" placeholder="1" :value="it.stock" @input="it.onStock" aria-label="Сколько упаковок"><span>по</span><input type="number" inputmode="decimal" :placeholder="it.hint.replace('напр. ', '')" :value="it.pack" @input="it.onPack" aria-label="Сколько в 1 упаковке"><select :value="it.unit === 'упаковка' ? 'шт' : it.unit" @change="it.onUnit" aria-label="Единица"><template v-for="(u, $index) in v.units"><option :value="u.v">{{ u.v }}</option></template></select></div>
 <div class="bp-lc-line"><span>Цена 1 упаковки</span><input type="number" inputmode="decimal" placeholder="цена" :value="it.price" @input="it.onPrice" aria-label="Цена 1 упаковки"><span>{{ v.set.cur }}</span></div>
-<div class="bp-lc-line"><span>На 1 клиента</span><input type="number" inputmode="decimal" :class="{auto: it.useIsDefault}" :value="it.use.replace(',', '.')" @input="it.onUse" aria-label="Расход на клиента"><span>{{ it.useUnit }}</span><small v-if="it.useIsDefault" class="bp-lc-auto">обычно столько — можно изменить</small></div>
+<div class="bp-lc-line"><span>На 1 клиента</span><input type="text" inputmode="decimal" :class="{auto: it.useIsDefault}" :value="it.use" @focus="$event.target.select()" @input="it.onUse" aria-label="Расход на клиента"><span>{{ it.useUnit }}</span><small v-if="it.useIsDefault" class="bp-lc-auto">обычно столько — можно изменить</small></div>
 <p v-if="it.perClient" class="bp-lc-res">≈ <b>{{ it.perClient }}</b> на клиента<template v-if="it.spent"> · потрачено {{ it.spent }}</template><template v-if="it.clientsFit"> · хватит на {{ it.clientsFit }} клиентов</template></p>
 </template>
 <template v-else>
@@ -1736,6 +1737,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-sh-done" @click="it.sharpDone">Заточила сегодня</button>
 </div>
 </template>
+<label class="bp-reserve-check"><input type="checkbox" :checked="it.hasReserve" @change="it.onReserve"> В запасе есть</label>
 <div v-if="it.wear" class="bp-lc-stock"><span>В запасе</span><input type="number" inputmode="decimal" placeholder="0" :value="it.stock" @input="it.onStock" aria-label="В запасе"><span>шт</span><template v-if="it.stockLow"><em class="low">{{ it.stockText }}</em></template><template v-if="it.stockOk"><em>{{ it.stockText }}</em></template></div>
 </div>
 <div class="bp-pal-btns bp-dup-btns"><button v-if="it.isLastPalette" type="button" class="bp-pal-add" @click="it.addPalette">+ Ещё {{ it.name.replace(/\s+\d+$/, '').toLowerCase().startsWith('палетка') ? 'палетка' : 'такой же' }}</button><button v-if="it.isExtraPalette" type="button" class="bp-pal-del" @click="it.removePalette">Удалить</button></div>
@@ -2926,13 +2928,13 @@ var libGroups = libSrc.map(function (g, gi) {
       wear: e.wear != null ? !!e.wear : /износ/.test(k), life: e.life || '', setWear: function (ev) { setLib(it[0], 'wear', ev.target.checked, unit); }, onLife: function (ev) { setLib(it[0], 'life', ev.target.value, unit); },
       wearCost: (function () { var w = e.wear != null ? !!e.wear : /износ/.test(k); var pr = bpcNum(e.price), lf = bpcNum(e.life); var pc = pr / lf; return w && pr > 0 && lf > 0 ? (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur : ''; })(),
       cont: e.cont || 'Упаковка', setCont: function (ev) { setLib(it[0], 'cont', ev.target.value, unit); },
-      use: e.use || (it[2] != null ? String(it[2]).replace('.', ',') : ''), useIsDefault: !e.use, onUse: function (ev) { setLib(it[0], 'use', ev.target.value, unit); },
+      use: e.use == null ? String(it[2] ?? '').replace('.', ',') : e.use, useIsDefault: e.use == null, onUse: function (ev) { setLib(it[0], 'use', ev.target.value, unit); },
       useUnit: ({ 'кг': 'г', 'л': 'мл' })[e.unit || unit] || (e.unit || unit),
-      clientsFit: (function () { var pk = bpcNum(e.pack) * Math.max(1, bpcNum(e.stock) || 1), us = bpcNum(e.use || it[2]); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && us > 0)) { return ''; } return Math.floor(pk * mul / us).toLocaleString('ru-RU'); })(),
+      clientsFit: (function () { var pk = bpcNum(e.pack) * Math.max(1, bpcNum(e.stock) || 1), us = bpcNum(e.use ?? it[2]); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && us > 0)) { return ''; } return Math.floor(pk * mul / us).toLocaleString('ru-RU'); })(),
       unitPriceOnly: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && pr > 0)) { return ''; } var pc = pr / (pk * mul); return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       shortName: it[0].replace(/\s+\d+$/, '').replace(/\s*\(.*\)$/, '').toLowerCase(),
       spent: (function () { var pr = bpcNum(e.price), n = bpcNum(e.stock) || 1; if (!(pr > 0)) { return ''; } return Math.round(pr * n).toLocaleString('ru-RU') + ' ' + cur; })(),
-      perClient: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price), us = bpcNum(e.use || it[2]); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && pr > 0 && us > 0)) { return ''; } var pc = pr / (pk * mul) * us; return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
+      perClient: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price), us = bpcNum(e.use ?? it[2]); var mul = ({ 'кг': 1000, 'л': 1000 })[e.unit || unit] || 1; if (!(pk > 0 && pr > 0 && us > 0)) { return ''; } var pc = pr / (pk * mul) * us; return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       unitCostTxt: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price); var u0 = e.unit || unit; var mul = ({ 'кг': 1000, 'л': 1000 })[u0] || 1; var uu = ({ 'кг': 'г', 'л': 'мл' })[u0] || u0; if (!(pk > 0 && pr > 0)) { return ''; } var pc = pr / (pk * mul); return '1 ' + uu + ' = ' + (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       unitCost: (function () { var pk = bpcNum(e.pack), pr = bpcNum(e.price); if (!(pk > 0 && pr > 0)) { return ''; } var pc = pr / pk; return (pc < 10 ? (Math.round(pc * 100) / 100).toLocaleString('ru-RU') : Math.round(pc).toLocaleString('ru-RU')) + ' ' + cur; })(),
       isPalette: true, isLastPalette: !g[1].some(function (x, i) { return i > g[1].indexOf(it) && bpBase(x[0]) === bpBase(k); }),
@@ -2955,6 +2957,7 @@ var libGroups = libSrc.map(function (g, gi) {
       onPack: function (ev) { setLib(it[0], 'pack', ev.target.value, unit); },
       onPrice: function (ev) { setLib(it[0], 'price', ev.target.value, unit); },
       onUnit: function (ev) { setLib(it[0], 'unit', ev.target.value, unit); },
+      hasReserve: !!e.hasReserve, onReserve: function (ev) { setLib(it[0], 'hasReserve', ev.target.checked, unit); },
       stock: e.stock == null ? '' : e.stock, onStock: function (ev) { setLib(it[0], 'stock', ev.target.value, unit); },
       params: (BP_MAT_PARAMS[bpBase(k)] || []).map(function (p) { return { id: p[0], label: p[1], opts: p[2], val: e[p[0]] || '', set: function (ev) { setLib(it[0], p[0], ev.target.value, unit); } }; }),
       paramText: (BP_MAT_PARAMS[bpBase(k)] || []).map(function (p) { return e[p[0]]; }).filter(Boolean).join(' · '),
