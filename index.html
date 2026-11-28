@@ -1112,6 +1112,10 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-ap-cost{background:linear-gradient(90deg,#FBF3E4,#FFF9EF);border:1px solid #EBD9B6;color:#6E5320;font-size:12px;font-weight:800}
 .bp-ap-cost b{font-size:22px;line-height:42px}
 .bp-ap-warn{margin:0;padding:8px 12px;border-radius:10px;background:#FDF1EF;color:#9B2C20;font-size:13px;font-weight:700}
+
+.bp-am-ht{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bp-am-close{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #E9D3A6;background:var(--bp-bg-ffffff,#fff);color:#8E2F56;font-size:19px;line-height:1;cursor:pointer}
+.bp-am-done{min-height:42px;border-radius:999px;border:1px solid #3F0F26;color:#FFF7F0;background:linear-gradient(135deg,#4E1530,#8E2F56 60%,#A9476F);font-weight:800;cursor:pointer;font-family:inherit}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2233,13 +2237,14 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" @click="a.toggle" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #1C6B30; background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-1c6b30,#1C6B30); cursor: pointer">Отметить выполненной</button>
 </template>
 <button type="button" aria-label="Удалить запись" @click="a.remove" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--bp-bg-f7f1f4,#F7F1F4); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#776A71" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"></path></svg></button>
-<button type="button" class="bp-am-btn" :aria-expanded="a.matOpen ? 'true' : 'false'" @click="a.matToggle">Материалы · {{ a.matCount }}<template v-if="a.matEdited"> ✓</template></button>
+<button type="button" class="bp-am-btn" :aria-expanded="a.matOpen ? 'true' : 'false'" @click="a.matToggle">Материалы · {{ a.matCount }}<template v-if="a.matEdited"> ✓</template><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" :style="{transform: a.matOpen ? 'rotate(180deg)' : 'none', transition: 'transform .3s', marginLeft: '6px', verticalAlign: '-2px'}"><path d="M6 9l6 6 6-6"></path></svg></button>
 <div v-if="a.matOpen" class="bp-am">
-<div class="bp-am-h"><b>Материалы для этого клиента</b><small>{{ a.done ? 'Склад пересчитается по этим количествам' : 'Отметьте запись выполненной — материалы спишутся со склада' }}</small></div>
+<div class="bp-am-h"><span class="bp-am-ht"><b>Материалы для этого клиента</b><button type="button" class="bp-am-close" aria-label="Свернуть материалы" @click="a.matToggle">×</button></span><small>{{ a.done ? 'Склад пересчитается по этим количествам' : 'Отметьте запись выполненной — материалы спишутся со склада' }}</small></div>
 <div v-for="m in a.matRows" :key="m.name" class="bp-am-row"><span class="bp-am-n">{{ m.name }}</span><span class="bp-am-q"><input type="number" inputmode="decimal" min="0" step="any" :value="m.use" @change="m.setUse" :aria-label="'Сколько ушло: ' + m.name"><em>{{ m.unit }}</em></span><span class="bp-am-c">{{ m.cost }}</span><button type="button" class="bp-am-x" :aria-label="'Убрать ' + m.name" @click="m.remove">×</button></div>
 <p v-if="!a.matRows.length" class="bp-am-empty">Материалов нет — добавьте ниже</p>
 <select v-if="a.matAddOpts.length" class="bp-am-add" @change="a.matAdd"><option value="">+ Добавить материал ({{ v.sphereLabel }})</option><optgroup v-if="a.matAddMine.length" label="★ Мои материалы"><option v-for="o in a.matAddMine" :key="'m' + o.name" :value="o.name">{{ o.name }}</option></optgroup><optgroup v-for="g in a.matAddGroups" :key="g.title" :label="g.title"><option v-for="o in g.items" :key="o.name" :value="o.name">{{ o.name }}</option></optgroup></select>
 <div class="bp-am-f"><span>Материалы на эту процедуру: <b>{{ a.matTotal }}</b></span><button v-if="a.matEdited" type="button" @click="a.matReset">Вернуть как в услуге</button></div>
+<button type="button" class="bp-am-done" @click="a.matToggle">Готово — свернуть</button>
 </div>
 </div>
 </template>
