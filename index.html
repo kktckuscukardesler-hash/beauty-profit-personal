@@ -1181,6 +1181,7 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-slots-grid button.busy{background:repeating-linear-gradient(135deg,#EEE6EA 0 6px,#F7F2F4 6px 12px);color:#A8939C;border-color:#E2D6DC;cursor:not-allowed;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-decoration:line-through}
 .bp-slots-grid button.busy small{font-size:9.5px;text-decoration:none;font-weight:700}
 .bp-slots-chips span.busy{text-decoration:line-through;color:#A8939C;border-color:#E2D6DC;background:#F3EEF0}
+.bp-slots-btn.undo{background:var(--bp-bg-ffffff,#fff);border:1.5px solid #E7B4B0;color:#9B2C20}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2186,6 +2187,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </template>
 <button type="button" class="bp-slots-btn pri" @click="v.sl.save">{{ v.sl.editing ? 'Сохранить и закрыть' : 'Готово' }}</button>
 <button type="button" class="bp-slots-btn" @click="v.sl.applyOpen">Применить к другим датам</button>
+<button v-if="v.sl.canUndo" type="button" class="bp-slots-btn undo" @click="v.sl.undo">↶ Отменить изменения</button>
 <div v-if="v.sl.applying" class="bp-slots-apply">
 <b>Скопировать окна {{ v.sl.dayLabel }} на:</b>
 <div class="bp-slots-applyq"><button type="button" @click="v.sl.applyWeek">Вся эта неделя</button><button type="button" @click="v.sl.applyPlanN(1)">По графику — 1 месяц</button><button type="button" @click="v.sl.applyPlanN(3)">3 месяца</button><button type="button" @click="v.sl.applyPlanN(6)">Полгода</button><button v-if="v.sl.applyCount" type="button" @click="v.sl.applyClear">Сбросить</button></div>
@@ -3764,7 +3766,8 @@ return {
     var sMasters = (st.staff || []).filter(function (m) { return m.sph && m.sph[active.id]; });
     var mid = salonMode ? (sMasters.some(function (m) { return m.id === st.slotMaster; }) ? st.slotMaster : (sMasters[0] ? sMasters[0].id : '')) : '';
     var slots = salonMode ? (((st.slotsBy || {})[mid]) || {}) : (st.slots || {}); var day = st.slotDay || st.today;
-    var put = function (o) { if (salonMode) { var all = {}; Object.keys(st.slotsBy || {}).forEach(function (k) { all[k] = st.slotsBy[k]; }); all[mid] = o.slots; delete o.slots; o.slotsBy = all; } up(o); };
+    var who = salonMode ? mid : 'me'; var und = st.slotUndo && st.slotUndo.who === who ? st.slotUndo : null;
+    var put = function (o) { if (!und || und.closed) { o.slotUndo = { who: who, snap: slots, closed: false }; } if (salonMode) { var all = {}; Object.keys(st.slotsBy || {}).forEach(function (k) { all[k] = st.slotsBy[k]; }); all[mid] = o.slots; delete o.slots; o.slotsBy = all; } up(o); };
     var base = parse(st.slotWeek || day); var wd = (base.getDay() + 6) % 7; var mon = addD(base, -wd);
     var DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']; var MON = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
     var chosen = (slots[day] || []).slice().sort();
@@ -3798,7 +3801,8 @@ return {
       tplOpen: !!st.slotTpl, tplToggle: function () { up({ slotTpl: !st.slotTpl }); },
       templates: tpls.map(function (tp) { return { label: tp[0], apply: function () { put({ slots: setSlots(day, range(tp[1], tp[2], tp[3])), slotTpl: false, slotEdit: day }); } }; }).concat([{ label: 'Очистить день', apply: function () { put({ slots: setSlots(day, []), slotTpl: false, slotEdit: day }); } }]),
       edit: function () { up({ slotEdit: day }); },
-      save: function () { up({ slotEdit: 'closed:' + day, slotTpl: false, slotNote: chosen.length ? 'Сохранено: ' + chosen.length + ' окон' : '' }); },
+      canUndo: !!und, undo: function () { var o = { slots: und.snap || {}, slotUndo: null, slotEdit: 'closed:' + day, slotTpl: false, slotApplyOpen: false, slotApply: {}, slotNote: 'Изменения отменены' }; if (salonMode) { var all = {}; Object.keys(st.slotsBy || {}).forEach(function (k) { all[k] = st.slotsBy[k]; }); all[mid] = o.slots; delete o.slots; o.slotsBy = all; } up(o); },
+      save: function () { up({ slotUndo: und ? { who: und.who, snap: und.snap, closed: true } : null, slotEdit: 'closed:' + day, slotTpl: false, slotNote: chosen.length ? 'Сохранено: ' + chosen.length + ' окон' : '' }); },
       dayLabel: parse(day).getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][parse(day).getMonth()],
       applying: !!st.slotApplyOpen, applyOpen: function () { up({ slotApplyOpen: !st.slotApplyOpen, slotApply: {}, slotApplyMonth: day.slice(0, 7) }); },
       applyDays: applyDays, applyCount: Object.keys(ap).length,
