@@ -1177,6 +1177,10 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-slot-mlist button span:last-child{display:flex;flex-direction:column}.bp-slot-mlist b{font-size:15px}.bp-slot-mlist small{font-size:12px;color:var(--bp-text-776a71,#776A71)}
 .bp-slot-mlist button.on{border:1.5px solid #C9A46A;background:linear-gradient(135deg,#FFFDF8,#FBF0F4);box-shadow:0 0 0 3px #E9D3A655}
 .bp-slot-for{margin:0;font-size:14px;color:var(--bp-text-776a71,#776A71)}.bp-slot-for b{color:#8E2F56;font-size:16px}
+
+.bp-slots-grid button.busy{background:repeating-linear-gradient(135deg,#EEE6EA 0 6px,#F7F2F4 6px 12px);color:#A8939C;border-color:#E2D6DC;cursor:not-allowed;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-decoration:line-through}
+.bp-slots-grid button.busy small{font-size:9.5px;text-decoration:none;font-weight:700}
+.bp-slots-chips span.busy{text-decoration:line-through;color:#A8939C;border-color:#E2D6DC;background:#F3EEF0}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2170,13 +2174,14 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-slots-row"><span>График работы</span><select :value="v.sl.plan" @change="v.sl.setPlan" aria-label="График работы"><option value="">Не выбран</option><option value="wd">Пн–Пт</option><option value="22">2 через 2</option><option value="all">Каждый день</option><option value="6">Пн–Сб</option></select></div>
 <template v-if="v.sl.editing">
 <div class="bp-slots-h"><b>Выберите окна для записи</b><small>{{ v.sl.count }} выбрано</small></div>
-<div v-for="g in v.sl.groups" :key="g.title" class="bp-slots-g"><span class="bp-slots-gt">{{ g.title }}</span><div class="bp-slots-grid"><button v-for="t in g.times" :key="t.t" type="button" :class="{on: t.on}" :aria-pressed="t.on" @click="t.toggle">{{ t.t }}</button></div></div>
+<div v-for="g in v.sl.groups" :key="g.title" class="bp-slots-g"><span class="bp-slots-gt">{{ g.title }}</span><div class="bp-slots-grid"><button v-for="t in g.times" :key="t.t" type="button" :class="{on: t.on, busy: t.busy}" :disabled="!!t.busy" :title="t.busy ? 'Занято: ' + t.busy : ''" :aria-pressed="t.on" @click="t.toggle">{{ t.t }}<small v-if="t.busy">занято</small></button></div></div>
 <div v-if="v.sl.tplOpen" class="bp-slots-tpl"><button v-for="tp in v.sl.templates" :key="tp.label" type="button" @click="tp.apply">{{ tp.label }}</button></div>
 <button type="button" class="bp-slots-btn gold" @click="v.sl.tplToggle">Шаблоны расписания</button>
 </template>
 <template v-else>
 <div class="bp-slots-h"><b>Окна для записи</b><button type="button" class="bp-slots-link" @click="v.sl.edit">Изменить</button></div>
-<div v-if="v.sl.chosen.length" class="bp-slots-chips"><span v-for="t in v.sl.chosen" :key="t">{{ t }}</span></div>
+<div v-if="v.sl.chosen.length" class="bp-slots-chips"><span v-for="t in v.sl.chosenInfo" :key="t.t" :class="{busy: t.busy}" :title="t.busy ? 'Занято: ' + t.busy : ''">{{ t.t }}</span></div>
+<p v-if="v.sl.busyCount" class="bp-salon-hint">Зачёркнутые окна уже заняты записями{{ v.sl.salon ? ' этого мастера (по любому направлению)' : '' }}.</p>
 <p v-else class="bp-salon-hint">На этот день окон нет — нажмите «Изменить».</p>
 </template>
 <button type="button" class="bp-slots-btn pri" @click="v.sl.save">{{ v.sl.editing ? 'Сохранить и закрыть' : 'Готово' }}</button>
@@ -2300,8 +2305,9 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-ap-cost"><span>Себестоимость услуги</span><b>{{ v.aformCost }}</b><small>{{ v.aformCostNote }}</small></div>
 </div>
 <p v-if="v.aformLoss" class="bp-ap-warn">Цена ниже себестоимости — эта запись будет в минус</p>
+<div v-if="v.aformBusy" class="bp-ap-warn" role="alert">{{ v.aformBusy }}</div>
 <div v-if="v.aformMasterErr" style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите мастера. Если списка нет — добавьте мастера и отметьте у него «{{ v.sphereLabel }}».</div>
-<template v-if="v.aformError &amp;&amp; !v.aformMasterErr"><div style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите клиента — или сначала добавьте его во вкладке «Клиенты»</div></template>
+<template v-if="v.aformError &amp;&amp; !v.aformMasterErr &amp;&amp; !v.aformBusy"><div style="color: var(--bp-text-9b2c20,#9B2C20); font-size: 14px; font-weight: 700">Выберите клиента — или сначала добавьте его во вкладке «Клиенты»</div></template>
 <p v-if="!v.svcOptions.length">Добавьте услугу для этого вида деятельности в разделе «Мои услуги».</p>
 <button type="button" :disabled="!v.svcOptions.length" @click="v.on.addAppt" style="font-family: Lato, Arial, sans-serif; font-size: 16px; font-weight: 700; min-height: 48px; border-radius: 999px; border: none; background: #8E2F56; color: #FFFFFF; cursor: pointer">Добавить запись</button>
 </section>
@@ -3593,6 +3599,9 @@ var dayAppts = sphereAppointments.filter(function (a) { return a.date === st.day
     toggle: function () { var lb = {}; Object.keys(st.lib || {}).forEach(function (x) { lb[x] = st.lib[x]; }); deduct(a.svc, a.done ? -1 : 1, lb, a.mats); up({ lib: lb, appts: st.appts.map(function (x) { if (x.id !== a.id) { return x; } var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.done = !x.done; return y; }) }); },
     remove: function () { up({ appts: st.appts.filter(function (x) { return x.id !== a.id; }) }); } };
 });
+var bpMin = function (t) { var p = String(t || '12:00').split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
+var bpDur = function (svcKey) { var t = st.times && st.times[svcKey] != null ? bpcNum(st.times[svcKey]) : 0; if (!(t > 0)) { try { t = self.calc(svcKey).time; } catch (e) { t = 1; } } return Math.max(15, Math.round((t || 1) * 60)); };
+var bpBusy = function (masterId, date, a, b, skipId) { return st.appts.filter(function (x) { return x.id !== skipId && x.date === date && (x.master || '') === (masterId || '') && bpMin(x.time) < b && a < bpMin(x.time) + bpDur(x.svc); }); };
 var staff = st.staff || [];
 var staffById = {}; staff.forEach(function (m) { staffById[m.id] = m; });
 var salonMode = st.bookMode === 'salon';
@@ -3764,7 +3773,8 @@ return {
     var isWork = function (d, plan) { var w = (d.getDay() + 6) % 7; if (plan === 'wd') { return w < 5; } if (plan === '6') { return w < 6; } if (plan === 'all') { return true; } if (plan === '22') { var diff = Math.round((d - parse(day)) / 864e5); return ((diff % 4) + 4) % 4 < 2; } return w < 5; };
     var times = []; for (var m = 0; m < 1440; m += 15) { times.push((m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60)); }
     var sel = {}; chosen.forEach(function (t) { sel[t] = 1; });
-    var mk = function (from, to) { return times.filter(function (t) { return t >= from && t < to; }).map(function (t) { return { t: t, on: !!sel[t], toggle: function () { var arr = sel[t] ? chosen.filter(function (x) { return x !== t; }) : chosen.concat([t]); put({ slots: setSlots(day, arr), slotEdit: day }); } }; }); };
+    var busyMap = {}; st.appts.forEach(function (x) { if (x.date === day && (x.master || '') === (mid || '')) { var a0 = bpMin(x.time), b0 = a0 + bpDur(x.svc); var sv0 = self.svcOf(x.svc); for (var q = a0 - (a0 % 15); q < b0; q += 15) { busyMap[(q < 600 ? '0' : '') + Math.floor(q / 60) + ':' + (q % 60 < 10 ? '0' : '') + (q % 60)] = (sv0.niche ? sv0.niche.label : '') || 'занято'; } } });
+    var mk = function (from, to) { return times.filter(function (t) { return t >= from && t < to; }).map(function (t) { return { t: t, on: !!sel[t] && !busyMap[t], busy: busyMap[t] || '', toggle: function () { var arr = sel[t] ? chosen.filter(function (x) { return x !== t; }) : chosen.concat([t]); put({ slots: setSlots(day, arr), slotEdit: day }); } }; }); };
     var range = function (a, b, step) { var out = []; times.forEach(function (t) { var mm = +t.slice(0, 2) * 60 + +t.slice(3); if (t >= a && t < b && (mm - (+a.slice(0, 2) * 60 + +a.slice(3))) % step === 0) { out.push(t); } }); return out; };
     var tpls = [['09:00–18:00 · каждые 30 мин', '09:00', '18:00', 30], ['10:00–20:00 · каждый час', '10:00', '20:00', 60], ['08:00–12:00 · утро', '08:00', '12:00', 30], ['12:00–18:00 · день', '12:00', '18:00', 30], ['16:00–21:00 · вечер', '16:00', '21:00', 30]];
     var ap = st.slotApply || {};
@@ -3783,7 +3793,7 @@ return {
       days: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = addD(mon, i); var k = kf(d); return { key: k, num: d.getDate(), dow: DOW[i], on: k === day, has: !!(slots[k] && slots[k].length), wknd: i > 4, pick: function () { up({ slotDay: k, slotWeek: k, slotApplyOpen: false, slotApply: {}, slotNote: '' }); } }; }),
       prev: function () { up({ slotWeek: kf(addD(mon, -7)) }); }, next: function () { up({ slotWeek: kf(addD(mon, 7)) }); },
       plan: st.workPlan || '', setPlan: function (e) { up({ workPlan: e.target.value }); },
-      editing: editing, count: chosen.length, chosen: chosen,
+      editing: editing, count: chosen.length, chosen: chosen, chosenInfo: chosen.map(function (t) { return { t: t, busy: busyMap[t] || '' }; }), busyCount: chosen.filter(function (t) { return busyMap[t]; }).length,
       groups: [{ title: 'Ночь', times: mk('00:00', '08:00') }, { title: 'Утро', times: mk('08:00', '12:00') }, { title: 'День', times: mk('12:00', '18:00') }, { title: 'Вечер', times: mk('18:00', '24:00') }],
       tplOpen: !!st.slotTpl, tplToggle: function () { up({ slotTpl: !st.slotTpl }); },
       templates: tpls.map(function (tp) { return { label: tp[0], apply: function () { put({ slots: setSlots(day, range(tp[1], tp[2], tp[3])), slotTpl: false, slotEdit: day }); } }; }).concat([{ label: 'Очистить день', apply: function () { put({ slots: setSlots(day, []), slotTpl: false, slotEdit: day }); } }]),
@@ -3819,7 +3829,7 @@ return {
   staffDraft: st.staffDraft || '', staffSetDraft: function (e) { up({ staffDraft: e.target.value }); },
   staffErr: !!st.staffErr,
   staffAdd: function (e) { var form = e && e.target && e.target.closest ? e.target.closest('form') : null; var inp = form ? form.querySelector('input') : null; var n = String(inp ? inp.value : (st.staffDraft || '')).trim(); if (!n) { up({ staffErr: true }); if (inp) { inp.focus(); } return; } if (inp) { inp.value = ''; if (inp.blur) { inp.blur(); } } var sp = {}; sp[active.id] = true; var nid = 'm' + Date.now(); up({ staff: staff.concat([{ id: nid, name: n, sph: sp }]), staffDraft: '', staffErr: false, staffOpen: nid }); },
-  sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master',
+  sphereStaff: sphereStaffArr.map(function (m) { return m.name; }), sphereStaffOpts: sphereStaffArr.map(function (m) { return { id: m.id, name: m.name }; }), aformMaster: aformMaster, aformMasterErr: st.aformError === 'master', aformBusy: st.aformError === 'busy' ? (st.aformBusyMsg || 'Время занято') : '',
   salonSvc: self.servicesOf(active.id).map(function (service) { var k = active.id + '|' + service.id; var c = self.calc(k); var own = bpcNum(st.prices[k]); var mins = Math.round(c.time * 60); return { key: k, name: service.name || 'Без названия', time: (mins >= 60 ? Math.floor(mins / 60) + ' ч' + (mins % 60 ? ' ' + (mins % 60) + ' мин' : '') : mins + ' мин'), price: money(own > 0 ? own : c.rec), on: k === aformSvc,
     pick: function () { var f = {}; Object.keys(st.aform).forEach(function (x) { f[x] = st.aform[x]; }); f.svc = k; f.price = ''; up({ aform: f, apptForm: 'appt' }); setTimeout(function () { var el = document.querySelector('section[aria-label="Новая запись"]'); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 60); } }; }),
   enterBooking: function(mode) {
@@ -3865,6 +3875,8 @@ return {
     addAppt: function () {
       var f = { clientId: st.aform.clientId, svc: aformSvc, date: st.aform.date, time: st.aform.time, price: st.aform.price }; if (!f.clientId) { up({ aformError: true }); return; }
       if (salonMode && !aformMaster) { up({ aformError: 'master' }); return; }
+      var mFor = salonMode ? aformMaster : ''; var tA = bpMin(f.time || '12:00'), tB = tA + bpDur(f.svc); var clash = bpBusy(mFor, f.date || st.today, tA, tB, null)[0];
+      if (clash) { var cs = self.svcOf(clash.svc); var e2 = bpMin(clash.time) + bpDur(clash.svc); var hh = function (m) { return (m < 600 ? '0' : '') + Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); }; up({ aformError: 'busy', aformBusyMsg: (salonMode ? ((staffById[mFor] || {}).name || 'Мастер') + ' занята' : 'Это время занято') + ': ' + hh(bpMin(clash.time)) + '–' + hh(e2) + ' · ' + (cs.name || '') + (cs.niche ? ' (' + cs.niche.label + ')' : '') + '. Выберите другое время' + (salonMode ? ' или другого мастера.' : '.') }); return; }
       if (!f.svc) return;
       var ownP = bpcNum(st.prices[f.svc]); var price = bpcNum(f.price) > 0 ? bpcNum(f.price) : (ownP > 0 ? ownP : self.calc(f.svc).rec);
       up({ appts: st.appts.concat([{ id: 'a' + st.seq, clientId: f.clientId, svc: f.svc, date: f.date || st.today, time: f.time || '12:00', price: price, done: false, master: salonMode ? aformMaster : undefined }]), seq: st.seq + 1, day: f.date || st.today, aformError: false,
