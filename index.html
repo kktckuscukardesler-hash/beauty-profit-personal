@@ -1062,6 +1062,15 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-salon-toggle svg{flex:none;color:#8E2F56;transition:transform .3s}
 .bp-salon-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
 .bp-salon-svcs.closed{padding:16px 20px}
+
+.bp-cli-ic{margin-left:0!important;width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #C9A46A!important;background:linear-gradient(135deg,#FFF8EA,#E7C687)!important;color:#4A2E0E!important;font-size:14px!important;cursor:pointer}
+.bp-cli-chip .bp-cli-ic:first-of-type{margin-left:auto!important}
+.bp-cli-ic.x{border-color:var(--bp-line-d8cdd3,#D8CDD3)!important;background:var(--bp-bg-ffffff,#fff)!important;color:#9B2C20!important;font-size:18px!important}
+.bp-cli-back{min-height:34px;padding:4px 12px!important;border-radius:999px!important;border:1px solid #E2BFD0!important;background:var(--bp-bg-ffffff,#fff)!important;color:#8E2F56!important;font-weight:800!important;font-size:13px}
+.bp-cli-contacts.wide{width:100%;min-height:44px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.bp-cli-or{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--bp-text-776a71,#776A71)}.bp-cli-or::before,.bp-cli-or::after{content:"";flex:1;height:1px;background:#E9D3A6}
+.bp-cli-del{min-height:40px;border-radius:999px;border:1px solid #E7B4B0;background:transparent;color:#9B2C20;font-weight:700;cursor:pointer;font-family:inherit}
+.bp-cli-delask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.bp-cli-delask button{min-height:38px;padding:4px 14px;border-radius:999px;border:1px solid #D8CDD3;background:#fff;font-weight:700;cursor:pointer;font-family:inherit}.bp-cli-delask .yes{background:#9B2C20;border-color:#9B2C20;color:#fff}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2080,16 +2089,28 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <h2 style="margin: 0; font-size: 18px; font-weight: 700">Новая запись</h2>
 <div class="bp-cli-pick">
 <span class="bp-cli-lbl">Клиент</span>
-<div v-if="v.cli.sel" class="bp-cli-chip"><span class="bp-cli-ava">{{ v.cli.sel.initial }}</span><span class="bp-cli-who"><b>{{ v.cli.sel.name }}</b><small>{{ v.cli.sel.phone || 'без телефона' }}</small></span><button type="button" aria-label="Выбрать другого клиента" @click="v.cli.clear">×</button></div>
+<template v-if="v.cli.sel">
+<div class="bp-cli-chip"><span class="bp-cli-ava">{{ v.cli.sel.initial }}</span><span class="bp-cli-who"><b>{{ v.cli.sel.name }}</b><small>{{ v.cli.sel.phone || 'без телефона' }}</small></span><button type="button" class="bp-cli-ic" :aria-label="'Изменить клиента ' + v.cli.sel.name" @click="v.cli.editOpen">✎</button><button type="button" class="bp-cli-ic x" aria-label="Выбрать другого клиента" @click="v.cli.clear">×</button></div>
+<div v-if="v.cli.editing" class="bp-cli-new">
+<div class="bp-cli-new-h"><b>Изменить клиента</b><button type="button" class="bp-cli-back" @click="v.cli.editClose">← Назад</button></div>
+<div class="bp-cli-row"><label>Имя<input data-f="first" autocomplete="off" :value="v.cli.sel.first" maxlength="60"></label><label>Фамилия<input data-f="last" autocomplete="off" :value="v.cli.sel.last" maxlength="60"></label></div>
+<label>Телефон<input data-f="phone" type="tel" inputmode="tel" autocomplete="off" :value="v.cli.sel.phone" maxlength="25"></label>
+<button type="button" class="bp-cli-save" @click="v.cli.editSave($event)">Сохранить изменения</button>
+<button v-if="!v.cli.delAsk" type="button" class="bp-cli-del" @click="v.cli.delAskOn">Удалить клиента из базы</button>
+<div v-else class="bp-cli-delask"><span>Удалить «{{ v.cli.sel.name }}» и его записи?</span><button type="button" class="yes" @click="v.cli.delYes">Да, удалить</button><button type="button" @click="v.cli.delNo">Нет</button></div>
+</div>
+</template>
 <template v-else>
 <template v-if="!v.cli.creating">
 <input class="bp-cli-search" type="search" placeholder="Имя, фамилия или телефон" aria-label="Найти клиента" autocomplete="off" :value="v.cli.q" @input="v.cli.setQ">
 <div v-if="v.cli.matches.length" class="bp-cli-list"><small v-if="!v.cli.q">Недавние клиенты</small><button v-for="c in v.cli.matches" :key="c.id" type="button" @click="c.pick"><span class="bp-cli-ava">{{ c.initial }}</span><span class="bp-cli-who"><b>{{ c.name }}</b><small>{{ c.phone || 'без телефона' }}</small></span></button></div>
 <p v-else-if="v.cli.q" class="bp-cli-none">В базе нет «{{ v.cli.q }}»</p>
-<div class="bp-cli-actions"><button type="button" class="bp-cli-new-btn" @click="v.cli.startNew">+ Новый клиент</button><button v-if="v.cli.canContacts" type="button" class="bp-cli-contacts" @click="v.cli.fromContacts">Из контактов телефона</button></div>
+<div class="bp-cli-actions"><button type="button" class="bp-cli-new-btn" @click="v.cli.startNew">+ Новый клиент</button><button type="button" class="bp-cli-contacts" @click="v.cli.fromContacts">Из контактов телефона</button></div>
 </template>
 <div v-else class="bp-cli-new">
-<div class="bp-cli-new-h"><b>Новый клиент</b><button type="button" @click="v.cli.cancelNew">Отмена</button></div>
+<div class="bp-cli-new-h"><b>Новый клиент</b><button type="button" class="bp-cli-back" @click="v.cli.cancelNew">← Назад к поиску</button></div>
+<button type="button" class="bp-cli-contacts wide" @click="v.cli.fromContacts">Выбрать из контактов телефона</button>
+<div class="bp-cli-or"><span>или впишите вручную</span></div>
 <div class="bp-cli-row"><label>Имя<input data-f="first" autocomplete="off" :value="v.cli.preFirst" maxlength="60" enterkeyhint="next"></label><label>Фамилия<input data-f="last" autocomplete="off" :value="v.cli.preLast" maxlength="60" enterkeyhint="next"></label></div>
 <label>Телефон<input data-f="phone" type="tel" inputmode="tel" autocomplete="off" :value="v.cli.prePhone" maxlength="25" placeholder="+373 ..."></label>
 <p v-if="v.cli.newErr" class="bp-cli-err" role="alert">Впишите имя клиента</p>
@@ -3509,15 +3530,20 @@ return {
     return {
       q: st.cq || '', setQ: function (e) { up({ cq: e.target.value }); },
       matches: matches.slice(0, 6).map(function (c) { return { id: c.id, name: c.name, phone: c.phone, initial: ini(c.name), pick: function () { pickC(c); } }; }),
-      sel: selC ? { name: selC.name, phone: selC.phone, initial: ini(selC.name) } : null,
-      clear: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = ''; up({ aform: f, cNote: '' }); },
+      sel: selC ? { name: selC.name, phone: selC.phone || '', initial: ini(selC.name), first: String(selC.name || '').trim().split(/\s+/)[0] || '', last: String(selC.name || '').trim().split(/\s+/).slice(1).join(' ') } : null,
+      editing: !!(selC && st.cEdit), delAsk: !!st.cDelAsk,
+      editOpen: function () { up({ cEdit: !st.cEdit, cDelAsk: false, cNote: '' }); }, editClose: function () { up({ cEdit: false, cDelAsk: false }); },
+      editSave: function (e) { var box = e.target.closest('.bp-cli-new'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var name = (val('first') + ' ' + val('last')).trim(); if (!name) { return; } up({ clients: st.clients.map(function (c) { if (c.id !== selC.id) { return c; } var y = {}; Object.keys(c).forEach(function (k) { y[k] = c[k]; }); y.name = name; y.phone = val('phone'); return y; }), cEdit: false, cNote: 'Изменения сохранены' }); },
+      delAskOn: function () { up({ cDelAsk: true }); }, delNo: function () { up({ cDelAsk: false }); },
+      delYes: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = ''; up({ clients: st.clients.filter(function (c) { return c.id !== selC.id; }), appts: st.appts.filter(function (a) { return a.clientId !== selC.id; }), aform: f, cEdit: false, cDelAsk: false, cNote: 'Клиент удалён' }); },
+      clear: function () { var f = {}; Object.keys(st.aform).forEach(function (k) { f[k] = st.aform[k]; }); f.clientId = ''; up({ aform: f, cNote: '', cEdit: false, cDelAsk: false }); },
       creating: !!st.cNew, newErr: !!st.cNewErr, note: st.cNote || '',
       preFirst: parts[0] || '', preLast: parts.slice(1).join(' '), prePhone: isPhone ? q : '',
       startNew: function () { up({ cNew: true, cNewErr: false }); },
       cancelNew: function () { up({ cNew: false, cNewErr: false }); },
       saveNew: function (e) { var box = e.target.closest('.bp-cli-new'); var val = function (k) { var i = box.querySelector('[data-f=' + k + ']'); return i ? String(i.value || '').trim() : ''; }; var name = (val('first') + ' ' + val('last')).trim(); if (!val('first')) { up({ cNewErr: true }); return; } addAndPick(name, val('phone'), 'Клиент «' + name + '» сохранён в базе'); },
       canContacts: !!(navigator.contacts && navigator.contacts.select),
-      fromContacts: function () { navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (res) { var c = res && res[0]; if (!c) { return; } var name = String((c.name && c.name[0]) || '').trim(); var phone = String((c.tel && c.tel[0]) || '').trim(); var pd = phone.replace(/\D/g, ''); var ex = st.clients.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (ex) { pickC(ex); return; } addAndPick(name || phone || 'Клиент', phone, 'Добавлен из контактов'); }).catch(function () {}); }
+      fromContacts: function () { if (!(navigator.contacts && navigator.contacts.select)) { up({ cNote: 'Этот браузер не открывает контакты. Откройте сайт в Google Chrome на Android — или впишите имя и телефон вручную.' }); return; } navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function (res) { var c = res && res[0]; if (!c) { return; } var name = String((c.name && c.name[0]) || '').trim(); var phone = String((c.tel && c.tel[0]) || '').trim(); var pd = phone.replace(/\D/g, ''); var ex = st.clients.filter(function (x) { return pd && String(x.phone || '').replace(/\D/g, '') === pd; })[0]; if (ex) { pickC(ex); return; } addAndPick(name || phone || 'Клиент', phone, 'Добавлен из контактов'); }).catch(function () {}); }
     };
   })(),
   tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
