@@ -1161,6 +1161,12 @@ html[data-theme="dark"] #app .bp-profile-dialog button:focus-visible{border-colo
 .bp-am-st{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid #C9A46A;background:linear-gradient(135deg,#FFF8EA,#E7C687);color:#4A2E0E;font-size:18px;font-weight:800;line-height:1;cursor:pointer}
 .bp-am-q input{width:64px!important;text-align:center!important}
 @media (max-width:420px){.bp-am-sum{grid-template-columns:1fr 1fr}.bp-am-sum>div:nth-child(2){grid-column:1/-1;order:3}}
+
+.bp-slots-month{border:1px solid #E9D3A6;border-radius:999px;background:var(--bp-bg-fffdf8,#FFFCF6);color:inherit;font-weight:800;font-size:16px;padding:6px 14px;cursor:pointer;font-family:inherit}
+.bp-slots-cal{grid-template-columns:repeat(7,1fr)}
+.bp-cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--bp-text-776a71,#776A71)}
+.bp-slots-applyd button{min-height:38px}
+.bp-slots-applyd button.past{opacity:.35;cursor:default}
 </style></head>
 <body>
 <div id="bp-theme"><button type="button" id="bp-theme-button"></button></div>
@@ -2140,7 +2146,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div v-glide class="bp-mode-switch" role="group" aria-label="Формат работы"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.salonMode" @click="v.setMode('solo')"><b>Работаю на себя</b><small>одна запись</small></button><button type="button" :aria-pressed="v.salonMode" @click="v.setMode('salon')"><b>Салон</b><small>выбор мастера</small></button></div>
 </section>
 <section class="bp-salon-card bp-slots" aria-label="Время для записи">
-<div class="bp-slots-top"><button type="button" class="bp-slots-nav" aria-label="Предыдущая неделя" @click="v.sl.prev">‹</button><b>{{ v.sl.month }}</b><button type="button" class="bp-slots-nav" aria-label="Следующая неделя" @click="v.sl.next">›</button></div>
+<div class="bp-slots-top"><button type="button" class="bp-slots-nav" aria-label="Предыдущая неделя" @click="v.sl.prev">‹</button><select class="bp-slots-month" :value="v.sl.monthKey" @change="v.sl.goMonth" aria-label="Месяц"><option v-for="mo in v.sl.months" :key="mo.key" :value="mo.key">{{ mo.label }}</option></select><button type="button" class="bp-slots-nav" aria-label="Следующая неделя" @click="v.sl.next">›</button></div>
 <div class="bp-slots-week"><button v-for="d in v.sl.days" :key="d.key" type="button" :class="{on: d.on, has: d.has, off: d.wknd}" :aria-pressed="d.on" @click="d.pick"><small>{{ d.dow }}</small><span>{{ d.num }}</span></button></div>
 <div class="bp-slots-row"><span>График работы</span><select :value="v.sl.plan" @change="v.sl.setPlan" aria-label="График работы"><option value="">Не выбран</option><option value="wd">Пн–Пт</option><option value="22">2 через 2</option><option value="all">Каждый день</option><option value="6">Пн–Сб</option></select></div>
 <template v-if="v.sl.editing">
@@ -2158,8 +2164,9 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-slots-btn" @click="v.sl.applyOpen">Применить к другим датам</button>
 <div v-if="v.sl.applying" class="bp-slots-apply">
 <b>Скопировать окна {{ v.sl.dayLabel }} на:</b>
-<div class="bp-slots-applyq"><button type="button" @click="v.sl.applyPlan">По графику на 4 недели</button><button type="button" @click="v.sl.applyWeek">Вся эта неделя</button></div>
-<div class="bp-slots-applyd"><button v-for="d in v.sl.applyDays" :key="d.key" type="button" :class="{on: d.on}" :aria-pressed="d.on" @click="d.toggle"><small>{{ d.dow }}</small>{{ d.num }}</button></div>
+<div class="bp-slots-applyq"><button type="button" @click="v.sl.applyWeek">Вся эта неделя</button><button type="button" @click="v.sl.applyPlanN(1)">По графику — 1 месяц</button><button type="button" @click="v.sl.applyPlanN(3)">3 месяца</button><button type="button" @click="v.sl.applyPlanN(6)">Полгода</button><button v-if="v.sl.applyCount" type="button" @click="v.sl.applyClear">Сбросить</button></div>
+<div class="bp-slots-top"><button type="button" class="bp-slots-nav" aria-label="Предыдущий месяц" @click="v.sl.apPrev">‹</button><b>{{ v.sl.apMonth }}</b><button type="button" class="bp-slots-nav" aria-label="Следующий месяц" @click="v.sl.apNext">›</button></div>
+<div class="bp-slots-applyd bp-slots-cal"><span v-for="w in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="w" class="bp-cal-dow">{{ w }}</span><span v-for="n in v.sl.apLead" :key="'l' + n"></span><button v-for="d in v.sl.applyDays" :key="d.key" type="button" :class="{on: d.on, past: d.past}" :disabled="d.past" :aria-pressed="d.on" @click="d.toggle">{{ d.num }}</button></div>
 <button type="button" class="bp-slots-btn pri" :disabled="!v.sl.applyCount" @click="v.sl.applyGo">Применить к {{ v.sl.applyCount }} датам</button>
 </div>
 <p v-if="v.sl.note" class="bp-cli-note" role="status">{{ v.sl.note }}</p>
@@ -3724,9 +3731,17 @@ return {
     var range = function (a, b, step) { var out = []; times.forEach(function (t) { var mm = +t.slice(0, 2) * 60 + +t.slice(3); if (t >= a && t < b && (mm - (+a.slice(0, 2) * 60 + +a.slice(3))) % step === 0) { out.push(t); } }); return out; };
     var tpls = [['09:00–18:00 · каждые 30 мин', '09:00', '18:00', 30], ['10:00–20:00 · каждый час', '10:00', '20:00', 60], ['08:00–12:00 · утро', '08:00', '12:00', 30], ['12:00–18:00 · день', '12:00', '18:00', 30], ['16:00–21:00 · вечер', '16:00', '21:00', 30]];
     var ap = st.slotApply || {};
-    var applyDays = []; for (var i = 1; i <= 28; i++) { (function (d) { var k = kf(d); applyDays.push({ key: k, num: d.getDate(), dow: DOW[(d.getDay() + 6) % 7], on: !!ap[k], toggle: function () { var o = {}; Object.keys(ap).forEach(function (x) { o[x] = ap[x]; }); if (o[k]) { delete o[k]; } else { o[k] = 1; } up({ slotApply: o }); } }); })(addD(parse(day), i)); }
+    var todayD = parse(st.today); var apM = st.slotApplyMonth || day.slice(0, 7); var apFirst = parse(apM + '-01'); var apDaysN = new Date(apFirst.getFullYear(), apFirst.getMonth() + 1, 0).getDate();
+    var applyDays = []; for (var i = 0; i < apDaysN; i++) { (function (d) { var k = kf(d); applyDays.push({ key: k, num: d.getDate(), past: k <= st.today || k === day, on: !!ap[k], toggle: function () { var o = {}; Object.keys(ap).forEach(function (x) { o[x] = ap[x]; }); if (o[k]) { delete o[k]; } else { o[k] = 1; } up({ slotApply: o }); } }); })(addD(apFirst, i)); }
+    var shiftM = function (k, n) { var d = parse(k + '-01'); var x = new Date(d.getFullYear(), d.getMonth() + n, 1); return kf(x).slice(0, 7); };
+    var months = []; for (var mi = 0; mi < 12; mi++) { (function (x) { months.push({ key: kf(x).slice(0, 7), label: MON[x.getMonth()] + ' ' + x.getFullYear() }); })(new Date(todayD.getFullYear(), todayD.getMonth() + mi, 1)); }
     return {
-      month: MON[parse(day).getMonth()],
+      month: MON[addD(mon, 3).getMonth()], monthKey: ((day >= kf(mon) && day <= kf(addD(mon, 6))) ? day : kf(addD(mon, 3))).slice(0, 7), months: months,
+      goMonth: function (e) { var k = e.target.value + '-01'; var d = parse(k); var first = k < st.today && e.target.value === st.today.slice(0, 7) ? st.today : kf(d); up({ slotDay: first, slotWeek: first, slotApplyMonth: e.target.value }); },
+      apMonth: MON[apFirst.getMonth()] + ' ' + apFirst.getFullYear(), apLead: (apFirst.getDay() + 6) % 7,
+      apPrev: function () { if (apM > st.today.slice(0, 7)) { up({ slotApplyMonth: shiftM(apM, -1) }); } }, apNext: function () { if (apM < months[11].key) { up({ slotApplyMonth: shiftM(apM, 1) }); } },
+      applyPlanN: function (n) { var o = {}; var end = new Date(parse(day).getFullYear(), parse(day).getMonth() + n, parse(day).getDate()); for (var d = addD(parse(day), 1); d <= end; d = addD(d, 1)) { if (isWork(d, st.workPlan || 'wd')) { o[kf(d)] = 1; } } up({ slotApply: o }); },
+      applyClear: function () { up({ slotApply: {} }); },
       days: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var d = addD(mon, i); var k = kf(d); return { key: k, num: d.getDate(), dow: DOW[i], on: k === day, has: !!(slots[k] && slots[k].length), wknd: i > 4, pick: function () { up({ slotDay: k, slotWeek: k, slotApplyOpen: false, slotApply: {}, slotNote: '' }); } }; }),
       prev: function () { up({ slotWeek: kf(addD(mon, -7)) }); }, next: function () { up({ slotWeek: kf(addD(mon, 7)) }); },
       plan: st.workPlan || '', setPlan: function (e) { up({ workPlan: e.target.value }); },
@@ -3737,10 +3752,9 @@ return {
       edit: function () { up({ slotEdit: day }); },
       save: function () { up({ slotEdit: 'closed:' + day, slotTpl: false, slotNote: chosen.length ? 'Сохранено: ' + chosen.length + ' окон' : '' }); },
       dayLabel: parse(day).getDate() + ' ' + ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'][parse(day).getMonth()],
-      applying: !!st.slotApplyOpen, applyOpen: function () { up({ slotApplyOpen: !st.slotApplyOpen, slotApply: {} }); },
+      applying: !!st.slotApplyOpen, applyOpen: function () { up({ slotApplyOpen: !st.slotApplyOpen, slotApply: {}, slotApplyMonth: day.slice(0, 7) }); },
       applyDays: applyDays, applyCount: Object.keys(ap).length,
-      applyPlan: function () { var o = {}; applyDays.forEach(function (d) { if (isWork(parse(d.key), st.workPlan || 'wd')) { o[d.key] = 1; } }); up({ slotApply: o }); },
-      applyWeek: function () { var o = {}; applyDays.forEach(function (d) { if (parse(d.key) < addD(mon, 7)) { o[d.key] = 1; } }); up({ slotApply: o }); },
+      applyWeek: function () { var o = {}; Object.keys(ap).forEach(function (x) { o[x] = ap[x]; }); for (var j = 0; j < 7; j++) { var k = kf(addD(mon, j)); if (k > st.today && k !== day) { o[k] = 1; } } up({ slotApply: o }); },
       applyGo: function () { var o = {}; Object.keys(slots).forEach(function (x) { o[x] = slots[x]; }); var n = 0; Object.keys(ap).forEach(function (k) { if (chosen.length) { o[k] = chosen.slice(); } else { delete o[k]; } n++; }); up({ slots: o, slotApply: {}, slotApplyOpen: false, slotEdit: 'closed:' + day, slotNote: 'Окна скопированы на ' + n + ' дат' }); },
       note: st.slotNote || '', dayKey: day
     };
