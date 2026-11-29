@@ -103,6 +103,11 @@ label.agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;f
   var hhmm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   var dur = function (m) { m=Number(m); return m >= 60 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '') : m + ' мин'; };
   var money = function (n) { return n > 0 ? Math.round(n).toLocaleString('ru-RU') + ' ' + esc(P.cur) : 'цена уточняется'; };
+  function trialClosed(){
+    if(!P?.trialEnds || Date.now()<Date.parse(P.trialEnds))return false;
+    bar.hidden=true;app.innerHTML='<div class="ok"><h1>Онлайн-запись временно закрыта</h1><p>Свяжитесь с мастером, чтобы выбрать время.</p></div>';return true;
+  }
+  if(trialClosed())return;
   if (!P) { bar.hidden=true; app.innerHTML = '<div class="ok"><h1>Онлайн-запись</h1><p>Страница записи пока не настроена. Попросите мастера прислать актуальную ссылку или попробуйте открыть её позже.</p></div>'; return; }
   function studioNow() {
     const parts = new Intl.DateTimeFormat('en-GB',{timeZone:P.zone||'UTC',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -195,6 +200,7 @@ label.agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;f
       document.getElementById('ag1').onchange = function (e) { S.agree = e.target.checked; keep(); go.disabled = !S.agree; };
       var keep = function () { S.name = document.getElementById('nm1').value.trim(); S.phone = document.getElementById('ph1').value.trim(); S.comment = document.getElementById('cm1').value.trim(); };
       go.onclick = async function () {
+        if(trialClosed())return;
         keep();
         if (!S.name || S.phone.replace(/\D/g, '').length < 6) { S.err = 'Впишите имя и номер телефона'; render(); return; }
         var plan = planAt(S.date, S.time); if (!plan) { S.err = 'Это время только что заняли — выберите другое'; S.step = 2; S.time = null; render(); return; }
