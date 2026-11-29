@@ -2333,11 +2333,11 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </section>
 <section class="bp-salon-card bp-online-link">
 <h2>Ваша ссылка для клиентов</h2>
-<div class="bp-online-actions"><button type="button" class="pri" @click="v.online.publish">{{ v.online.url ? 'Обновить страницу записи' : 'Создать ссылку для Instagram' }}</button></div>
+<div class="bp-online-actions"><button type="button" class="pri" @click="v.online.publish">{{ v.online.url ? 'Обновить страницу записи' : 'Создать ссылку для записи' }}</button></div>
 <p v-if="v.online.message" role="status">{{ v.online.message }}</p>
 <div v-if="v.online.url" class="bp-online-url"><input readonly :value="v.online.url" aria-label="Ссылка на онлайн-запись" @focus="$event.target.select()"><button type="button" @click="v.online.copy">{{ v.online.copied ? 'Скопировано ✓' : 'Скопировать' }}</button></div>
 <div v-if="v.online.url" class="bp-online-actions"><button type="button" class="pri" @click="v.online.open">Открыть страницу записи</button><button type="button" @click="v.online.share">Поделиться</button></div>
-<p class="bp-salon-hint">Добавьте свободные окна, затем скопируйте ссылку в профиль Instagram. Клиентки смогут записаться без регистрации.</p>
+<p class="bp-salon-hint">Добавьте свободные окна и создайте ссылку. Её можно разместить на сайте, в соцсетях или отправить в сообщении. По ссылке клиенты сами выберут услугу и время без регистрации.</p>
 </section>
 </div>
 </template>
