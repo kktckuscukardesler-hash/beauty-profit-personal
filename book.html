@@ -144,7 +144,7 @@ label.agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;f
     var h = '<div class="cover"></div><div class="head"><div class="ava">' + esc(P.initial || 'B') + '</div><div><h1>' + esc(P.name) + '</h1><small>' + (P.mode === 'salon' ? 'Салон' : 'Мастер') + ' · онлайн-запись</small></div></div>';
     var T = total();
     if (S.step === 4) {
-      h += '<div class="ok"><div class="tick">✓</div><h2>Вы записаны!</h2>' + detailsHtml() + '<p style="color:#776A71">Запись сохранена в расписании мастера. Если планы изменятся — свяжитесь с ним.</p><button class="back" id="again" type="button">Записаться ещё</button></div>';
+      h += '<div class="ok"><div class="tick">✓</div><h2>Заявка отправлена</h2>' + detailsHtml() + '<p style="color:#776A71">Время зарезервировано. Ваша запись ожидает подтверждения мастера.</p><button class="back" id="again" type="button">Записаться ещё</button></div>';
       app.innerHTML = h; bar.hidden = true; document.getElementById('again').onclick = function () { S = fresh(); render(); }; return; }
     if (S.step === 1) {
       h += '<div class="seg"><button type="button" data-tab="book" class="' + (S.tab === 'book' ? 'on' : '') + '">Запись</button><button type="button" data-tab="info" class="' + (S.tab === 'info' ? 'on' : '') + '">Инфо</button></div>';
@@ -191,7 +191,7 @@ label.agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;f
       h += '<h2>Ваши данные</h2><p class="made" style="text-align:left;margin:0 0 4px">Нужны, чтобы подтвердить запись</p><label>Имя и фамилия<input id="nm1" autocomplete="name" value="' + esc(S.name) + '" maxlength="80"></label><label>Телефон<input id="ph1" type="tel" inputmode="tel" autocomplete="tel" placeholder="+373 ..." value="' + esc(S.phone) + '" maxlength="25"></label><label>Комментарий к записи<textarea id="cm1" rows="3" maxlength="300" placeholder="Например: аллергия на клей, приду с ребёнком…">' + esc(S.comment) + '</textarea></label>';
       h += '<h2>Детали записи</h2>' + detailsHtml();
       h += '<label class="agree"><input type="checkbox" id="ag1" ' + (S.agree ? 'checked' : '') + '><span>Я согласен(на) на обработку моих данных (имя и телефон) для записи</span></label>' + (S.err ? '<p class="err">' + esc(S.err) + '</p>' : '');
-      app.innerHTML = h; bar.hidden = false; go.textContent = 'Записаться'; go.disabled = !S.agree;
+      app.innerHTML = h; bar.hidden = false; go.textContent = 'Отправить заявку'; go.disabled = !S.agree;
       document.getElementById('ag1').onchange = function (e) { S.agree = e.target.checked; keep(); go.disabled = !S.agree; };
       var keep = function () { S.name = document.getElementById('nm1').value.trim(); S.phone = document.getElementById('ph1').value.trim(); S.comment = document.getElementById('cm1').value.trim(); };
       go.onclick = async function () {
@@ -210,7 +210,7 @@ label.agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;f
           try { const updated=await bookingRpc('bp_catalog',{page_id:pageId});
             if(updated){P=updated;if(!planAt(S.date,S.time)){S.err='Проверьте доступное время: расписание изменилось.';}}
           } catch {}
-          S.err=S.err||'Не получили подтверждение. Проверьте интернет и нажмите «Записаться» ещё раз.';
+          S.err=S.err||'Не получили подтверждение. Проверьте интернет и нажмите «Отправить заявку» ещё раз.';
         }
         render();window.scrollTo(0,0);
       };
