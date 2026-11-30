@@ -2022,10 +2022,15 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" @click="v.logout" :title="v.userEmail" style="font-family: Lato, Arial, sans-serif; font-size: 14px; font-weight: 700; min-height: 44px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--bp-line-e0d6dc,#E0D6DC); background: var(--bp-bg-ffffff,#FFFFFF); color: var(--bp-text-554a50,#554A50); cursor: pointer">Выйти</button>
 </template>
 </div></div></header>
+<dialog ref="bookingAlert" class="bp-request-list" style="position:fixed;max-width:min(92vw,460px);max-height:80vh;border:0;border-radius:20px;padding:20px" aria-labelledby="booking-alert-title">
+<h2 id="booking-alert-title">Онлайн-запись ждёт подтверждения</h2>
+<article v-for="r in v.online.requests" :key="r.key"><div><strong>{{ r.name }} · {{ r.service }}</strong><div>{{ r.date }} в {{ r.time }}</div></div><div><button class="bpc-btn" @click="r.confirm">Подтвердить</button><button class="bpc-link" @click="r.decline">Отклонить</button></div></article>
+<button class="bpc-link" @click="$refs.bookingAlert.close()">Напомнить при следующем входе</button>
+</dialog>
 <section v-if="v.online.requests.length" class="bp-request-list" aria-label="Заявки на подтверждение">
 <h2 aria-live="polite">Ожидают подтверждения · {{ v.online.requests.length }}</h2>
 <article v-for="r in v.online.requests" :key="r.key"><div><strong>{{ r.name }} · {{ r.service }}</strong><div>{{ r.date }} в {{ r.time }} <span v-if="r.master">· {{ r.master }}</span></div><small>{{ r.phone }}</small></div>
-<button class="bpc-btn" type="button" @click="r.confirm">Подтвердить запись</button></article></section>
+<button class="bpc-btn" type="button" @click="r.confirm">Подтвердить запись</button><button class="bpc-link" @click="r.decline">Отклонить</button></article></section>
 <div v-if="v.planPick.open" class="bp-pp-overlay" @click.self="v.planPick.close"><div class="bp-pp-sheet" role="dialog" aria-modal="true" aria-label="Тарифы">
 <div class="bp-pp-head"><div><small>Beauty Profit</small><h2>Выберите тариф</h2><p>Сменить можно в любой момент</p></div><button type="button" class="bp-pp-x" aria-label="Закрыть" @click="v.planPick.close">×</button></div>
 <p v-if="v.planPick.salonNote" class="bp-pp-note">Режим «Салон» — мастера, их расписания и запись к мастерам — доступен в тарифе «Салон Pro».</p>
@@ -4114,7 +4119,8 @@ return {
     const requests=(st.bookingPending || []).concat(legacy).map(r=>({
       key:(r.legacy?'old:':'new:')+r.id, name:r.name, phone:r.phone, date:r.date.split('-').reverse().join('.'),
       time:r.time, service:self.svcOf(r.svc).name, master:(st.staff || []).find(m=>m.id===r.master)?.name,
-      confirm:()=>self.confirmBooking(r.id,r.legacy)
+      confirm:()=>self.confirmBooking(r.id,r.legacy),
+      decline:()=>r.legacy ? up({appts:st.appts.filter(a=>a.id!==r.id)}) : up({bookingPending:(st.bookingPending || []).filter(a=>a.id!==r.id)})
     }));
     return { requests, catalog: pub, url: link, message: st.bookingMessage || '', copied: !!st.onlineCopied,
       publish: () => self.publishBooking(pub),
@@ -4246,6 +4252,7 @@ function dc(Logic, tpl, props) {
     directives: { glide: glideDirective },
     components: { "bp-service-actions": serviceActions, "bp-sphere-buttons": { props: ["spheres"], template: "#tpl-sphere-buttons", directives: { glide: glideDirective } } },
     setup: function (p) {
+      const bookingAlert = Vue.ref(null);
       var c = new Logic(p);
       c.props = p;
       c.state = Vue.reactive(c.state);
@@ -4256,11 +4263,19 @@ function dc(Logic, tpl, props) {
         Vue.watch(()=>JSON.stringify(v.value.online.catalog),()=>{clearTimeout(timer);timer=setTimeout(refresh,550);});
         const poll=setInterval(refresh,15000);
         window.addEventListener('focus',refresh);
-        Vue.onMounted(refresh);
+        Vue.onMounted(()=>{
+          Vue.watch(()=>v.value.online.requests.map(r=>r.key), (keys, previous=[])=>{
+            const dialog=bookingAlert.value;
+            if (!dialog) return;
+            if (!keys.length && dialog.open) dialog.close();
+            if (!dialog.open && keys.some(key=>!previous?.includes(key))) dialog.showModal();
+          }, {immediate:true, flush:'post'});
+          refresh();
+        });
         Vue.onUnmounted(()=>{c.detached=true;clearInterval(poll);clearTimeout(timer);window.removeEventListener('focus',refresh);});
       }
       if (p.onState) { p.onState(c.state); }
-      return { v: v };
+      return { v: v, bookingAlert };
     }
   };
 }
