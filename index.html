@@ -1355,7 +1355,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-signup-primary" @click="card.minutes = hours*60 + mins; $refs.timeSheet.close()">Готово</button></dialog>
 <div class="bp-pair"><label>Цена<input v-model.trim="card.price" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required placeholder="0,00"></label><div class="bp-currency-field"><span>Валюта</span><button type="button" aria-haspopup="dialog" @click="currencyQuery=''; $refs.currencySheet.showModal()">{{card.currency}} ⌄</button></div></div><dialog ref="currencySheet" class="bp-time-sheet" aria-labelledby="bp-currency-title"><header><h2 id="bp-currency-title">Валюта услуги</h2><button type="button" class="bp-sheet-close" aria-label="Закрыть" @click="$refs.currencySheet.close()">×</button></header>
 <input v-model.trim="currencyQuery" type="search" @keydown.enter.prevent aria-label="Поиск валюты" placeholder="Валюта, код или страна">
-<div class="bp-currency-list"><button type="button" v-for="entry in currencyMatches" :key="entry[0]" :aria-pressed="card.currency===entry[0]" @click="card.currency=entry[0]; $refs.currencySheet.close()"><span>{{entry[1]}}</span><b>{{entry[0]}}</b></button><p v-if="!currencyMatches.length">Валюта не найдена</p></div></dialog>
+<div class="bp-currency-list"><button type="button" v-for="entry in currencyMatches" :key="entry[0]" :aria-pressed="card.currency===entry[0]" @click="chooseCardCurrency(entry[0])"><span>{{entry[1]}}</span><b>{{entry[0]}}</b></button><p v-if="!currencyMatches.length">Валюта не найдена</p></div></dialog>
 <label class="bp-switch"><span>Цена от</span><input type="checkbox" role="switch" v-model="card.from"><span class="bp-switch-track" aria-hidden="true"></span></label>
 <button class="bp-signup-category" type="button" aria-haspopup="dialog" @click="openDiscount">{{ Number(card.discount) ? 'Скидка' : 'Добавить скидку' }} <span>{{ Number(card.discount) ? card.discount + (card.discountMode === 'amount' ? ' ' + card.currency : '%') : '+' }}</span></button>
 <p v-if="Number(card.discount) && card.price">Цена со скидкой · {{ discountTotal(card.discount, card.discountMode) }} {{card.currency}}</p>
@@ -1639,7 +1639,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <button type="button" class="bp-signup-primary" @click="card.minutes = hours*60 + mins; $refs.timeSheet.close()">Готово</button></dialog>
 <div class="bp-pair"><label>Цена<input v-model.trim="card.price" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" required placeholder="0,00"></label><div class="bp-currency-field"><span>Валюта</span><button type="button" aria-haspopup="dialog" @click="currencyQuery=''; $refs.currencySheet.showModal()">{{card.currency}} ⌄</button></div></div><dialog ref="currencySheet" class="bp-time-sheet" aria-labelledby="bp-currency-title"><header><h2 id="bp-currency-title">Валюта услуги</h2><button type="button" class="bp-sheet-close" aria-label="Закрыть" @click="$refs.currencySheet.close()">×</button></header>
 <input v-model.trim="currencyQuery" type="search" @keydown.enter.prevent aria-label="Поиск валюты" placeholder="Валюта, код или страна">
-<div class="bp-currency-list"><button type="button" v-for="entry in currencyMatches" :key="entry[0]" :aria-pressed="card.currency===entry[0]" @click="card.currency=entry[0]; $refs.currencySheet.close()"><span>{{entry[1]}}</span><b>{{entry[0]}}</b></button><p v-if="!currencyMatches.length">Валюта не найдена</p></div></dialog>
+<div class="bp-currency-list"><button type="button" v-for="entry in currencyMatches" :key="entry[0]" :aria-pressed="card.currency===entry[0]" @click="chooseCardCurrency(entry[0])"><span>{{entry[1]}}</span><b>{{entry[0]}}</b></button><p v-if="!currencyMatches.length">Валюта не найдена</p></div></dialog>
 <label class="bp-switch"><span>Цена от</span><input type="checkbox" role="switch" v-model="card.from"><span class="bp-switch-track" aria-hidden="true"></span></label>
 <button class="bp-signup-category" type="button" aria-haspopup="dialog" @click="openDiscount">{{ Number(card.discount) ? 'Скидка' : 'Добавить скидку' }} <span>{{ Number(card.discount) ? card.discount + (card.discountMode === 'amount' ? ' ' + card.currency : '%') : '+' }}</span></button>
 <p v-if="Number(card.discount) && card.price">Цена со скидкой · {{ discountTotal(card.discount, card.discountMode) }} {{card.currency}}</p>
@@ -2219,7 +2219,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div v-if="v.setClosed" class="bp-set-sum" @click="v.on.setToggle"><span>Расходы: <b>{{ v.set.expenses || 0 }} {{ v.set.cur }}</b> в месяц</span><span>1 час работы: <b>{{ v.hourCost }}</b></span></div>
 <template v-if="!v.setClosed">
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">Валюта
-<select :value="v.set.cur" @change="v.on.cur" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px; background: var(--bp-bg-fffdf8,#FFFDF8)">
+<select :value="v.currencyCode" @change="v.on.cur" style="min-height: 44px; border-radius: 10px; border: 1px solid var(--bp-line-d8cdd3,#D8CDD3); padding: 0 10px; font-size: 15px; background: var(--bp-bg-fffdf8,#FFFDF8)">
 <template v-for="(c, $index) in v.currencies"><option :value="c.v">{{ c.label }}</option></template>
 </select>
 </label>
@@ -3305,7 +3305,7 @@ this.state = {
   period: 'month', seq: 10, catOpen: false, catPicked: {}, catQ: '', lib: {}, libCustom: {}, libQ: '', libNew: '', libOpen: {}
 };
 if (props && props.saved) { var sv0 = props.saved; var me0 = this; Object.keys(sv0).forEach(function (k) { if (sv0[k] != null) { me0.state[k] = sv0[k]; } }); this.state.today = t; this.state.day = t; this.state.aform = { clientId: '', svc: this.state.aform.svc, date: t, time: '12:00', price: '' }; }
-try { var sd0 = this.state.svcDetails || {}; var c0 = null; Object.keys(sd0).forEach(function (k) { if (!c0 && sd0[k] && sd0[k].currency) { c0 = sd0[k].currency; } }); if (c0 && window.BP_CUR_SYM && this.state.set) { this.state.set = Object.assign({}, this.state.set, { cur: window.BP_CUR_SYM(c0) }); } } catch (e) {}
+try { var sd0 = this.state.svcDetails || {}; var c0 = null; Object.keys(sd0).forEach(function (k) { if (!c0 && sd0[k] && sd0[k].currency) { c0 = sd0[k].currency; } }); if (c0 && window.BP_CUR_SYM && this.state.set && !this.state.set.currencyCode && (!props.saved?.set?.cur || window.BP_CUR_SYM(c0) === this.state.set.cur)) { this.state.set = Object.assign({}, this.state.set, { cur: window.BP_CUR_SYM(c0), currencyCode: c0 }); } } catch (e) {}
 try { if (window.BP_NEXT_TAB) { this.state.tab = window.BP_NEXT_TAB; window.BP_NEXT_TAB = null; } } catch (e) {}
 }
 chosenNiches() {
@@ -3713,14 +3713,14 @@ var svcCards = svcList.map(function (sv) {
       return '';
     }, remove:function(){removeService(sv);},
     editCard:function(){
-      var det = Object.assign({}, (st.svcDetails||{})[k] || {}); det.minutes = minutes; det.price = st.prices[k] != null ? String(st.prices[k]) : ''; if (!det.currency) { det.currency = window.BP_CUR_CODE((st.set && st.set.cur) || ''); }
+      var det = Object.assign({}, (st.svcDetails||{})[k] || {}); det.minutes = minutes; det.price = st.prices[k] != null ? String(st.prices[k]) : ''; if (!det.currency) { det.currency = (st.set.currencyCode || window.BP_CUR_CODE(st.set.cur)); }
       if (window.BP_EDIT_CARD) window.BP_EDIT_CARD(sv.name, active.label, det, function (d, newName) {
         var cur = self.state; var nm = String(newName || sv.name).trim() || sv.name; var mins = Number(d.minutes) || minutes || 60;
         var scoped = {}; Object.keys(cur.svcs || {}).forEach(function (x) { scoped[x] = cur.svcs[x]; });
         scoped[active.id] = self.servicesOf(active.id).map(function (it) { return it.id === sv.id ? Object.assign({}, it, { name: nm, time: mins / 60 }) : it; });
         var dd = {}; Object.keys(cur.svcDetails || {}).forEach(function (x) { dd[x] = cur.svcDetails[x]; }); dd[k] = d;
         var ps = { svcs: scoped, times: Object.assign({}, cur.times, { [k]: mins / 60 }), prices: Object.assign({}, cur.prices, { [k]: d.price }), svcDetails: dd };
-        if (d && d.currency) { ps.set = Object.assign({}, cur.set, { cur: window.BP_CUR_SYM(d.currency) }); }
+        if (d && d.currency) { ps.set = Object.assign({}, cur.set, { cur: window.BP_CUR_SYM(d.currency), currencyCode: d.currency }); }
         self.setState(ps);
       });
     },
@@ -3764,10 +3764,10 @@ var addFromCard = function (n, det) {
   var pr = {}; Object.keys(cur.prices || {}).forEach(function (k) { pr[k] = cur.prices[k]; }); if (det && String(det.price).trim()) { pr[active.id + '|' + id] = det.price; }
   var dd = {}; Object.keys(cur.svcDetails || {}).forEach(function (x) { dd[x] = cur.svcDetails[x]; }); dd[active.id + '|' + id] = det;
   var patch = { svcs: o, mats: mm, prices: pr, seq: seq, svcDetails: dd }; if (cur.tab === 'calc') { patch.svcId = id; }
-  if (det && det.currency) { patch.set = Object.assign({}, cur.set, { cur: window.BP_CUR_SYM(det.currency) }); }
+  if (det && det.currency) { patch.set = Object.assign({}, cur.set, { cur: window.BP_CUR_SYM(det.currency), currencyCode: det.currency }); }
   self.setState(patch);
 };
-var curCode = window.BP_CUR_CODE((st.set && st.set.cur) || '');
+var curCode = (st.set.currencyCode || window.BP_CUR_CODE(st.set.cur));
 var openCardFor = function (n) { up({ svcPick: false, svcPicked: {}, ownDraft: '' }); if (window.BP_OPEN_CARD) { window.BP_OPEN_CARD(n, active.label, curCode, function (det) { addFromCard(n, det); }); } };
 var pickApi = {
   open: function () { up({ svcPick: true, svcPicked: {} }); },
@@ -4131,7 +4131,7 @@ return {
   })(),
   tabClients: st.tab === 'appts', formAppt: st.apptForm === 'appt', formClient: st.apptForm === 'client', openForm: function (f) { up({ apptForm: st.apptForm === f ? '' : f }); }, tabSvcs: st.tab === 'svcs', tabAppts: st.tab === 'appts', tabIncome: st.tab === 'income', tabRemind: st.tab === 'remind', tabProfile: st.tab === 'profile', profile: profile,
   units: ['шт', 'мл', 'л', 'г', 'кг', 'пара', 'м', 'см', 'линия'].map(function (v) { return { v: v }; }),
-  currencies: serviceCurrencies.map(([code, name]) => ({v: window.BP_CUR_SYM(code), label: name + ' (' + code + ')'})), set: st.set, hourCost: money(r.hour),
+  currencies: serviceCurrencies.map(([code, name]) => ({v: code, label: name + ' (' + code + ')'})), currencyCode: curCode, set: st.set, hourCost: money(r.hour),
   libShow: !!st.libShow, libBtn: 'Мои материалы', libGroups: libGroups, libApi: libApi, libQ: st.libQ, libNew: st.libNew, addOpen: !!st.addOpen, addCatV: st.addCat, addNameV: st.addName || '', addUnitV: st.addUnit || 'шт', addIsPack: st.addUnit === 'упаковка', addPerV: st.addPer || '', addErr: !!st.addErr, libCatOpts: libCats.map(function (c) { return { v: c }; }), libStat: libFilled + ' из ' + libTotal, libHasAny: libFilled > 0, clearAskV: !!st.clearAsk,
   catOpen: st.catOpen, catMineEmpty: catMineEmpty, catToMaterials: function () { up({ catOpen: false, catPicked: {}, catQ: '', tab: 'materials' }); }, catGroups: catGroups, catCount: catCount, catHas: catCount > 0, catNone: catCount === 0, catQ: st.catQ, catAdd: catAdd,
   catClose: function () { up({ catOpen: false, catPicked: {}, catQ: '' }); },
@@ -4184,7 +4184,7 @@ return {
     rentYes: function () { var o = Object.assign({}, st.set, { rentOn: '1' }); o.expenses = String(bpExpSum(o)); up({ set: o }); },
     rentNo: function () { var o = Object.assign({}, st.set, { rentOn: '0' }); o.expenses = String(bpExpSum(o)); up({ set: o }); },
     part: function (f) { return function (e) { var o = Object.assign({}, st.set); o[f] = e.target.value; o.expenses = String(bpExpSum(o)); up({ set: o }); }; },
-    cur: setField('set', 'cur'), expenses: setField('set', 'expenses'), hours: setField('set', 'hours'), tax: setField('set', 'tax'), markup: setField('set', 'markup'),
+    cur: function(e) { var code = e.target.value; up({set: Object.assign({}, st.set, {currencyCode: code, cur: window.BP_CUR_SYM(code)})}); }, expenses: setField('set', 'expenses'), hours: setField('set', 'hours'), tax: setField('set', 'tax'), markup: setField('set', 'markup'),
     time: function (e) { var t = {}; Object.keys(st.times).forEach(function (k) { t[k] = st.times[k]; }); t[key] = e.target.value; up({ times: t }); },
     myPrice: function (e) { var p = {}; Object.keys(st.prices).forEach(function (k) { p[k] = st.prices[k]; }); p[key] = e.target.value; up({ prices: p }); },
     addMat: function () { up({ catOpen: true, catPicked: {}, catQ: '', catGOpen: {} }); },
@@ -4915,7 +4915,7 @@ root.methods.signupBuildCab = function () {
   data.workType = this.signupPlan === 'salon' && this.signupWorkType === 'salon' ? 'salon' : 'solo'; data.bookMode = data.workType;
   var firstCur = this.signupCurrency || null;
   if (!firstCur) this.serviceOptions.forEach(function (o) { if (!firstCur && o.selected && o.details && o.details.currency) firstCur = o.details.currency; });
-  if (firstCur) { var sym = window.BP_CUR_SYM(firstCur); data.set = Object.assign({ cur: '₽', expenses: '20000', hours: '120', tax: '4', markup: '50' }, data.set || {}, { cur: sym }); }
+  if (firstCur) { var sym = window.BP_CUR_SYM(firstCur); data.set = Object.assign({ cur: '₽', expenses: '20000', hours: '120', tax: '4', markup: '50' }, data.set || {}, { cur: sym, currencyCode: firstCur }); }
   return { plan, language:this.signupLanguage, trial_ends:new Date((bpAccounts()[this.signupEmail.trim().toLowerCase()]?.created || Date.now()) + 7*DAY).toISOString(), spheres, data, fresh:true };
 };
 root.methods.signupFinish = function () {
@@ -4971,6 +4971,11 @@ window.BP_OPEN_CARD = function (name, category, cur, cb) {
   var vm = window.BPC_APP; if (!vm) { return; }
   vm.cabCardCb = cb;
   vm.editCard({ name: name, category: category, selected: false, details: { currency: cur || 'TRY' } });
+};
+root.methods.chooseCardCurrency = function(code) {
+  this.card.currency = code;
+  if (!this.cabCardCb) this.signupCurrency = code;
+  this.$refs.currencySheet.close();
 };
 root.methods.editCard = function(service) {
   this.serviceEdit = service;
