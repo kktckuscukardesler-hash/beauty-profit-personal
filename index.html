@@ -187,6 +187,7 @@ html,body,#app{width:100%;min-width:0}
 .bp-rec-price b{font-size:22px;font-weight:800;color:var(--bp-text-1c6b30,#1C6B30);line-height:1.1}
 .bp-card-st{align-self:flex-start;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}
 .bp-request-list{max-width:920px;margin:12px auto;padding:16px;background:#fff4f8;border-radius:16px}.bp-request-list h2{font-size:19px;margin:0 0 8px}.bp-request-list article{padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.bp-request-list .bpc-btn{min-height:42px;padding:8px 16px}
+.bp-work-switch{display:inline-flex;align-items:center;gap:10px;padding:6px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-height:44px}.bp-work-switch[aria-checked=true] .bp-switch-track{background:#c34f86;border-color:#c34f86}.bp-work-switch[aria-checked=true] .bp-switch-track::after{transform:translateX(18px)}
 </style>
 <style>
 /* Beauty Profit first-run experience */
@@ -1626,7 +1627,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 
   <div v-if="view !== 'welcome' && view !== 'welcomeAuth' && view !== 'signupSteps'" style="background:var(--bp-bg-f3e6ec,#F3E6EC);color:var(--bp-text-6b1f40,#6B1F40);text-align:center;padding:8px 12px;font-size:12px;font-weight:600">Кабинет на этом устройстве · онлайн-записи сохраняются в облаке · без связи с общим сайтом</div>
   <template v-if="view === 'app'">
-    <section v-if="trialExpired" class="bp-welcome-auth"><h1>Пробная неделя завершилась</h1><p>Данные кабинета сохранены. Выберите тариф, чтобы продолжить.</p><button v-for="p in signupPlans.filter(p=>p.id!=='start')" :key="p.id" class="bpc-btn" @click="changeExpiredPlan(p.id)">{{p.name}}</button><p role="status">{{auth.err}}</p><button class="bpc-link" @click="logout">Выйти</button></section><section v-else-if="cab && cab.plan==='salon' && cab.chooseWork" class="bp-welcome-auth"><h1>Как вы работаете?</h1><button class="bpc-btn" @click="chooseCabWork('solo')">Работаю на себя</button><button class="bpc-btn" @click="chooseCabWork('salon')">Салон</button></section><bpc-app v-else :key="'a' + appKey" :chosen="chosen" :plan="planId" :saved="saved" :fresh="!!(cab && cab.fresh)" :on-back="toSite" :on-logout="logout" :on-state="onAppState" :email="user ? user.email : ''" :plan-note="planNote"></bpc-app>
+    <section v-if="trialExpired" class="bp-welcome-auth"><h1>Пробная неделя завершилась</h1><p>Данные кабинета сохранены. Выберите тариф, чтобы продолжить.</p><button v-for="p in signupPlans.filter(p=>p.id!=='start')" :key="p.id" class="bpc-btn" @click="changeExpiredPlan(p.id)">{{p.name}}</button><p role="status">{{auth.err}}</p><button class="bpc-link" @click="logout">Выйти</button></section><bpc-app v-else :key="'a' + appKey" :chosen="chosen" :plan="planId" :saved="saved" :fresh="!!(cab && cab.fresh)" :on-back="toSite" :on-logout="logout" :on-state="onAppState" :email="user ? user.email : ''" :plan-note="planNote"></bpc-app>
     <div v-if="serviceEdit && cabCardCb" class="bp-cab-card-overlay"><section class="bp-intro bp-signup"><div class="bp-signup-inner"><header class="bp-signup-top"><button class="bp-signup-back" type="button" @click="closeCabinetCard" aria-label="Назад">←</button></header><div class="bp-signup-content"><form v-if="serviceEdit" class="bp-signup-form bp-card-editor" @submit.prevent="finishCard(true)">
 <h1>{{ serviceEdit.selected ? 'Настройки услуги' : 'Новая услуга' }}</h1>
 <p>{{ serviceEdit.category }}</p><h2 v-if="!serviceEdit.selected">{{ serviceEdit.name }}</h2><label v-else class="bp-cab-name">Название услуги<input v-model="cabCardName" maxlength="80"></label>
@@ -2298,7 +2299,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <div class="bp-online-tab">
 <section class="bp-online-hero"><small>Beauty Profit</small><h2>Онлайн-запись</h2><p>Клиенты сами выбирают услугу, дату и свободное время — запись сразу появляется у вас в «Запись клиентов».</p>
 <p v-if="v.onlineNew" class="bp-online-new">Новых онлайн-записей: {{ v.onlineNew }} <button type="button" @click="v.onlineSeen">Посмотреть</button></p>
-<div v-if="v.salonAllowed" v-glide class="bp-mode-switch" role="group" aria-label="Формат записи"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.scheduleSalon" @click="v.openSchedule('solo')"><b>Работаю на себя</b></button><button type="button" :aria-pressed="v.scheduleSalon" @click="v.openSchedule('salon')"><b>Салон</b></button></div>
+
 
 
 </section>
@@ -2307,7 +2308,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <section class="bp-salon-card bp-slot-staff" aria-label="Мастер">
 <div class="bp-salon-h"><h2>Мастер · {{ v.sphereLabel }}</h2><span>{{ v.sl.masters.length }}</span></div>
 <div v-if="v.sl.masters.length" class="bp-slot-mlist"><button v-for="m in v.sl.masters" :key="m.id" type="button" :class="{on: m.on}" :aria-pressed="m.on" @click="m.pick"><span class="bp-staff-ava">{{ m.name.charAt(0).toUpperCase() }}</span><span><b>{{ m.name }}</b><small>{{ m.days ? 'окна на ' + m.days + ' дн.' : 'окон пока нет' }}</small></span></button></div>
-<p v-else class="bp-salon-hint warn">В направлении «{{ v.sphereLabel }}» нет мастеров. Добавьте их в «Запись клиентов» → «Салон» → «Мастера» и отметьте направление.</p>
+<p v-else class="bp-salon-hint warn">В направлении «{{ v.sphereLabel }}» нет мастеров. Добавьте их в «Запись клиентов» в разделе «Мастера» и отметьте направление.</p>
 </section>
 </template>
 <section v-if="!v.sl.noMaster" class="bp-salon-card bp-slots" aria-label="Время для записи">
@@ -2351,11 +2352,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </template>
 <template v-if="v.tabAppts">
 <div class="bp-schedule-layout"><div class="bp-schedule-main">
-<section v-if="v.salonAllowed" class="bp-online-entry" aria-label="Онлайн-запись">
-<div v-if="v.salonAllowed" v-glide class="bp-mode-switch" role="group" aria-label="Формат записи"><span class="bp-selection-glide" aria-hidden="true"></span><button type="button" :aria-pressed="!v.scheduleSalon" @click="v.openSchedule('solo')"><b>Работаю на себя</b></button><button type="button" :aria-pressed="v.scheduleSalon" @click="v.openSchedule('salon')"><b>Салон</b></button></div>
 
-
-</section>
 <bp-sphere-buttons :spheres="v.spheres"></bp-sphere-buttons>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px">
 <template v-for="(d, $index) in v.week">
@@ -2611,8 +2608,8 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 </div>
 </template>
 
-<template v-if="v.tabProfile"><details v-if="v.userEmail.includes('@')" class="bp-salon-card"><summary>Восстановление пароля</summary><p>Сохраните резервный код в надёжном месте. При выпуске нового прежний код перестаёт действовать.</p><button type="button" class="bpc-link" @click="v.issueRecovery">Создать новый резервный код</button><p v-if="v.backupCode"><code>{{v.backupCode}}</code></p></details><template v-if="v.profile.edit.editing"><div class="bp-prof bp-prof-edit">
-<section class="bpd-card"><div class="bpd-card-head"><h2>Мои данные</h2></div>
+<template v-if="v.tabProfile"><dialog v-if="v.salonAllowed" ref="workDialog" class="bp-profile-dialog" aria-labelledby="bp-work-question"><form method="dialog"><h2 id="bp-work-question">{{v.salonMode ? 'Перейти в режим «Работаю на себя»?' : 'Перейти в режим «Салон»?'}}</h2><button autofocus>Отмена</button><button class="save" @click="v.switchWorkMode()">Да, переключить</button></form></dialog><details v-if="v.userEmail.includes('@')" class="bp-salon-card"><summary>Восстановление пароля</summary><p>Сохраните резервный код в надёжном месте. При выпуске нового прежний код перестаёт действовать.</p><button type="button" class="bpc-link" @click="v.issueRecovery">Создать новый резервный код</button><p v-if="v.backupCode"><code>{{v.backupCode}}</code></p></details><template v-if="v.profile.edit.editing"><div class="bp-prof bp-prof-edit">
+<section class="bpd-card"><div class="bpd-card-head"><h2>Мои данные</h2></div><div v-if="v.salonAllowed" class="bp-prof-row"><span>Формат работы</span><button type="button" class="bp-work-switch" role="switch" aria-label="Режим салона" :aria-checked="v.salonMode" @click="$refs.workDialog.showModal()">{{ v.salonMode ? 'Салон' : 'Работаю на себя' }}<span class="bp-switch-track" aria-hidden="true"></span></button></div>
 <label class="bp-pf-l">Имя<input :value="v.profile.edit.form.name" @input="v.profile.edit.set('name', $event)" maxlength="80" autocomplete="name"></label>
 <label class="bp-pf-l">Телефон<input :value="v.profile.edit.form.phone" @input="v.profile.edit.set('phone', $event)" type="tel" inputmode="tel" placeholder="+90 548 000 0000" maxlength="30"></label></section>
 <section class="bpd-card"><div class="bpd-card-head"><h2>Пароль</h2><button type="button" class="bp-text-btn" @click="v.profile.edit.togglePass">{{ v.profile.edit.form.showPass ? 'Скрыть' : 'Показать' }}</button></div>
@@ -2630,7 +2627,7 @@ document.getElementById('bp-theme-button').addEventListener('click',function(){
 <dialog class="bp-profile-dialog" ref="photoDialog" aria-label="Фото профиля"><form method="dialog"><h2>Фото профиля</h2><input ref="profileFile" type="file" accept="image/*" hidden @change="v.profile.changePhoto($event)"><img v-if="v.profile.photo" class="bp-photo-preview" :src="v.profile.photo" alt="Фото профиля">
 <button type="button" class="save" :disabled="v.profile.photoBusy" @click="$refs.profileFile.click()">{{ v.profile.photoBusy?'Сохраняем…':v.profile.photo?'Заменить фото':'Выбрать фото' }}</button>
 <button type="button" v-if="v.profile.photo" :disabled="v.profile.photoBusy" @click="v.profile.removePhoto">Удалить фото</button><p role="alert" v-if="v.profile.mediaError">{{ v.profile.mediaError }}</p><button>Закрыть</button></form></dialog>
-<section class="bpd-card bp-profile-facts"><div class="bpd-card-head"><h2>Мои данные</h2></div>
+<section class="bpd-card bp-profile-facts"><div class="bpd-card-head"><h2>Мои данные</h2></div><div v-if="v.salonAllowed" class="bp-prof-row"><span>Формат работы</span><button type="button" class="bp-work-switch" role="switch" aria-label="Режим салона" :aria-checked="v.salonMode" @click="$refs.workDialog.showModal()">{{ v.salonMode ? 'Салон' : 'Работаю на себя' }}<span class="bp-switch-track" aria-hidden="true"></span></button></div>
 <div class="bp-prof-row"><span>Имя</span><b>{{ v.profile.name }}</b></div>
 <div class="bp-prof-row"><span>Почта для входа</span><b>{{ v.profile.email || '—' }}</b></div>
 <div class="bp-prof-row"><span>Телефон</span><b>{{ v.profile.phone || '—' }}</b></div>
@@ -3484,7 +3481,7 @@ var editApi = {
 profile.edit = editApi; profile.socials = socials;
 var tabDefs = [['profile', 'Профиль'], ['svcs', 'Мои услуги'], ['materials', 'Материалы'], ['calc', 'Калькулятор'], ['appts', 'Запись клиентов'], ['online', 'Онлайн-запись'], ['income', 'Доходы'], ['dash', 'Статистика']];
 var mobileTabLabels = { svcs: "Услуги", calc: "Расчёт", appts: "Записи", online: "Онлайн", dash: "Итоги" };
-var salonEarly = this.props.plan === 'salon' && (st.scheduleMode || st.workType || st.bookMode) === 'salon';
+var salonEarly = this.props.plan === 'salon' && (st.workType || st.scheduleMode || st.bookMode) === 'salon';
 if (salonEarly) { tabDefs.splice(tabDefs.map(function (t) { return t[0]; }).indexOf('online') + 1, 0, ['staffcab', 'Мастера салона']); } else if (st.tab === 'staffcab') { st.tab = 'appts'; }
 mobileTabLabels.staffcab = 'Мастера';
 var tabs = tabDefs.map(function (t) { var on = st.tab === t[0]; return { id: t[0], label: t[1], shortLabel: mobileTabLabels[t[0]] || t[1], on: on, off: !on, pick: function () { up({ tab: t[0], libShow: false }); } }; });
@@ -3816,7 +3813,7 @@ var clientRows = clients.filter(function (c) { return !q || c.name.toLowerCase()
 });
 
 var sphereAppointments = appts.filter(function (a) { return a.svc && a.svc.split("|")[0] === active.id; });
-var scheduleSalon = this.props.plan === 'salon' && (st.scheduleMode || st.workType || st.bookMode) === 'salon';
+var scheduleSalon = salonEarly;
 var scheduleAppointments = sphereAppointments.filter(function (a) { return Boolean(a.master) === scheduleSalon; });
 var week = [];
 for (var i = 0; i < 7; i++) {
@@ -3852,7 +3849,6 @@ var bpBusy = function (masterId, date, a, b, skipId) { return st.appts.concat(st
 var staff = st.staff || [];
 var staffById = {}; staff.forEach(function (m) { staffById[m.id] = m; });
 var salonAllowed = self.props.plan === 'salon';
-var workType = st.workType || '';
 var scRange = st.scRange || 'week'; var scDays = { day: 1, week: 7, month: 30 }[scRange]; var scFrom = bpcKey(bpcAdd(bpcParse(st.today), -(scDays - 1)));
 var scStats = function (mid) { var my = st.appts.filter(function (a) { return (a.master || '') === mid; }); var done = my.filter(function (a) { return a.done && a.date >= scFrom && a.date <= st.today; }); var rev = 0, prof = 0, bySvc = {};
   done.forEach(function (a) { var c = self.calc(a.svc); var pz = bpcNum(a.price); rev += pz; prof += pz * (1 - c.ded) - c.cost; var nm = self.svcOf(a.svc).name; bySvc[nm] = (bySvc[nm] || 0) + 1; });
@@ -4140,8 +4136,13 @@ return {
   salonSvcOpen: !!st.salonSvcOpen, salonSvcToggle: function () { up({ salonSvcOpen: !st.salonSvcOpen }); },
   tabStaffcab: salonAllowed && salonMode && st.tab === 'staffcab', sc: { list: scList, detail: scDetail, total: money(scTotal), range: scRange, ranges: [['day', 'Сегодня'], ['week', 'Неделя'], ['month', 'Месяц']].map(function (r1) { return { id: r1[0], label: r1[1], on: r1[0] === scRange, pick: function () { up({ scRange: r1[0] }); } }; }), toAppts: function () { up({ tab: 'appts' }); } },
   scheduleSalon: scheduleSalon,
-  openSchedule: function (mode) { up({ scheduleMode: salonAllowed ? mode : 'solo', workType: salonAllowed ? mode : 'solo', tab: st.tab==='online' ? 'online' : 'appts', apptForm: 'appt', aformError: false }); },
-  salonMode: salonMode, salonAllowed: salonAllowed, workType: workType, workLabel: workType === 'salon' ? 'Салон' : 'Частный мастер', workEdit: !!st.workEdit, workEditToggle: function () { up({ workEdit: !st.workEdit }); }, setWork: function (w) { if (w === 'salon' && !salonAllowed) { up({ planOpen: true, planErr: '', salonLockNote: true, workEdit: false }); return; } up({ workType: w, bookMode: w, workEdit: false }); }, setMode: function (m) { if (m === 'salon' && !salonAllowed) { up({ planOpen: true, planErr: '', salonLockNote: true }); return; } up({ bookMode: m, aformError: false }); },
+  salonMode, salonAllowed,
+  switchWorkMode: function () {
+    if (!salonAllowed) return;
+    const mode = salonMode ? 'solo' : 'salon';
+    up({workType:mode, scheduleMode:mode, bookMode:mode, slotMaster:'', aformError:false,
+      aform:Object.assign({},st.aform,{master:''})});
+  },
   staffList: staff.map(function (m) { var sumL = niches.filter(function (n) { return m.sph && m.sph[n.id]; }).map(function (n) { return n.label; }); return { id: m.id, name: m.name, initial: (m.name || '?').trim().charAt(0).toUpperCase(), summary: sumL.length ? sumL.join(', ') : 'нажмите ✎ и отметьте направления', open: st.staffOpen === m.id, toggleOpen: function () { up({ staffOpen: st.staffOpen === m.id ? '' : m.id }); },
     remove: function () { up({ staff: staff.filter(function (x) { return x.id !== m.id; }) }); },
     spheres: niches.map(function (n) { var on = !!(m.sph && m.sph[n.id]); return { id: n.id, label: n.label, on: on, toggle: function () { up({ staff: staff.map(function (x) { if (x.id !== m.id) { return x; } var sp = {}; Object.keys(x.sph || {}).forEach(function (k) { sp[k] = x.sph[k]; }); sp[n.id] = !on; return { id: x.id, name: x.name, sph: sp }; }) }); } }; }) }; }),
@@ -5176,7 +5177,6 @@ function bpInterfaceLanguage(code,notice){
 
 function bpSetCabPlan(cab,plan,email) {
   cab.data ||= {};
-  if (plan==='salon' && cab.plan!==plan) cab.chooseWork=true;
   if (plan!=='salon') {
     cab.chooseWork=false;
     Object.assign(cab.data,{workType:'solo',bookMode:'solo',scheduleMode:'solo'});
@@ -5185,13 +5185,6 @@ function bpSetCabPlan(cab,plan,email) {
     cab.trial_ends=new Date((bpAccounts()[email]?.created || Date.now())+7*DAY).toISOString();
   cab.plan=plan;
 }
-root.methods.chooseCabWork=function(mode){
-  Object.assign(this.cab.data,{workType:mode,bookMode:mode,scheduleMode:mode});
-  this.cab.chooseWork=false;
-  const accounts=bpAccounts(), email=this.user?.email;
-  if(accounts[email]){accounts[email].cab=this.cab;bpSaveAccounts(accounts);}
-  saveDemo(this.cab);this.appKey++;
-};
 root.methods.changeExpiredPlan=function(id){ this.auth.err=window.BP_SET_PLAN(id,'profile') || ''; };
 root.methods.recoverLocal=async function(){
   const email=this.auth.email.trim().toLowerCase(), accounts=bpAccounts(), acc=accounts[email];
